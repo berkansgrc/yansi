@@ -1,0 +1,45 @@
+/* Yansı — İnci palette. See docs/TASARIM.md. */
+window {
+    background: #f5f5f7;
+    color: #202126;
+    font-family: "Inter", "Noto Sans", "Liberation Sans", sans-serif;
+}
+.root { padding: 24px 26px; }
+.header { padding: 2px 0 16px; border-bottom: 1px solid #e5e6e9; }
+.logo-mark { background: #ffffff; border: 1px solid #e0e7e3; border-radius: 17px; padding: 8px; box-shadow: 0 2px 8px alpha(#263f33, 0.07); }
+.brand { font-size: 29px; font-weight: 750; color: #202126; letter-spacing: -0.9px; }
+.brand-accent { color: #6b7078; font-size: 13px; font-weight: 500; }
+.subtle { color: #696e76; font-size: 14px; }
+.panel { background: #ffffff; border: 1px solid #e6e7eb; border-radius: 24px; padding: 22px; box-shadow: 0 2px 10px alpha(#22252a, 0.035); }
+.panel-title { font-size: 23px; font-weight: 750; color: #202126; letter-spacing: -0.5px; }
+.field-label { font-size: 14px; font-weight: 650; color: #34373d; }
+entry, spinbutton { background: #f7f7f9; color: #202126; border: 1px solid #e1e3e7; border-radius: 13px; min-height: 46px; font-size: 17px; }
+entry:focus, spinbutton:focus { border-color: #2a6b5a; }
+entry selection { background-color: #2a6b5a; color: #ffffff; }
+entry:disabled, spinbutton:disabled { color: #767b84; background: #f2f2f5; }
+button { color: #34373d; background: #ffffff; border: 1px solid #e0e2e6; border-radius: 14px; min-height: 48px; padding: 6px 16px; font-weight: 650; font-size: 16px; }
+button:hover { background: #f1f2f4; border-color: #d4d7dc; }
+button:active { background: #e7e9ed; }
+button:focus-visible { outline: 2px solid #2a6b5a; outline-offset: 2px; }
+button:disabled { color: #90949b; background: #eceef0; border-color: #e6e8eb; }
+button.primary { background: #2a6b5a; color: #ffffff; border-color: #2a6b5a; box-shadow: 0 3px 8px alpha(#2a6b5a, 0.18); }
+button.primary:hover { background: #347b68; }
+button.primary:disabled { color: #858e88; background: #e8edea; border-color: #e1e7e3; box-shadow: none; }
+button.danger { background: #fff3f2; color: #b03b39; border-color: #f1d7d5; }
+button.danger:hover { background: #ffe8e6; }
+button.danger:disabled { color: #90949b; background: #eceef0; border-color: #e6e8eb; }
+.status { border: 1px solid #e3e5e8; border-radius: 24px; padding: 9px 16px; color: #626971; font-size: 14px; font-weight: 650; background: #eceef0; }
+.status-active { color: #25634f; background: #e7f3eb; border-color: #d4e9dc; }
+.status-pending { color: #8a4d21; background: #fff2e4; border-color: #f3ddc9; }
+.status-error { color: #a53634; background: #ffeded; border-color: #efd3d3; }
+.stage { background-image: linear-gradient(145deg, #ffffff 0%, #f9fafb 55%, #eaf2ef 100%); border: 1px solid #e2e6e7; border-radius: 28px; box-shadow: 0 2px 12px alpha(#22252a, 0.04); }
+.stage.streaming { background-image: none; background-color: #15211d; border-color: #36433e; }
+.stage-title { font-size: 39px; font-weight: 750; color: #202126; letter-spacing: -1.2px; }
+.stage-body { font-size: 18px; color: #696e76; }
+.device-name { font-size: 26px; font-weight: 700; color: #2a6b5a; background: #ffffff; border: 1px solid #e2e9e5; border-radius: 16px; padding: 10px 22px; box-shadow: 0 2px 8px alpha(#263f33, 0.06); }
+.stage-emblem { background-image: linear-gradient(150deg, #ffffff, #eef4f1); border: 1px solid #dfe9e4; border-radius: 26px; padding: 24px; box-shadow: 0 6px 20px alpha(#263f33, 0.08); }
+.stage-icon { color: #2a6b5a; }
+.stage-arrow { color: #8d9b95; }
+.request { background: #ffffff; border: 1px solid #f0d6ba; border-radius: 20px; padding: 16px; box-shadow: 0 4px 16px alpha(#56402b, 0.08); }
+.request-title { font-size: 17px; font-weight: 700; color: #8a4d21; }
+.footer { padding-top: 3px; color: #6b7078; font-size: 13px; }

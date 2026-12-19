@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.yansi.Cast</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Yansı</name>
+  <summary>Wireless screen mirroring for Linux smartboards</summary>
+  <summary xml:lang="tr">Linux akıllı tahtalar için kablosuz ekran yansıtma</summary>
+  <developer id="io.github.berkansgrc">
+    <name>Yansı contributors</name>
+    <name xml:lang="tr">Yansı katkıcıları</name>
+  </developer>
+  <description>
+    <p>Yansı is a Miracast receiver with a Turkish touch-friendly interface for Linux smartboards, developed in Rust and GTK4. It checks unused wireless adapters for Wi-Fi Direct capabilities, prepares an eligible adapter, and displays the incoming tablet video and audio using GStreamer.</p>
+    <p>Wi-Fi Direct hardware and administrator authentication are required. This is an experimental release: installation has been tested on Pardus 25.2 amd64, and physical tablet and smartboard integration still needs testing.</p>
+    <p xml:lang="tr">Yansı, Rust ve GTK4 ile geliştirilen, Türkçe dokunmatik arayüze sahip bir Miracast alıcısıdır. Kullanılmayan kablosuz kartlarda Wi-Fi Direct desteğini denetler, uygun kartı bağlantıya hazırlar ve tabletin görüntü ve sesini GStreamer ile oynatır.</p>
+    <p xml:lang="tr">Wi-Fi Direct destekli donanım ve yönetici kimlik doğrulaması gerekir. Bu deneysel sürümün Pardus 25.2 amd64 üzerinde kurulumu test edilmiştir. Gerçek tablet ve akıllı tahta bağlantısı saha testine ihtiyaç duymaktadır.</p>
+  </description>
+  <launchable type="desktop-id">org.yansi.Cast.desktop</launchable>
+  <url type="homepage">https://github.com/berkansgrc/yansi</url>
+  <url type="bugtracker">https://github.com/berkansgrc/yansi/issues</url>
+  <url type="vcs-browser">https://github.com/berkansgrc/yansi</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Wireless display setup in demo mode</caption>
+      <caption xml:lang="tr">Demo modunda kablosuz ekran hazırlığı</caption>
+      <image>https://raw.githubusercontent.com/berkansgrc/yansi/main/docs/yansi-onizleme.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Simulated incoming connection</caption>
+      <caption xml:lang="tr">Örnek bağlantı isteği</caption>
+      <image>https://raw.githubusercontent.com/berkansgrc/yansi/main/docs/yansi-baglanti-onizleme.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="0.3.0" date="2026-12-19" type="development">
+      <description>
+        <p>Automatic Wi-Fi adapter selection, preparation and restoration. Initial open-source release.</p>
+        <p xml:lang="tr">Otomatik Wi-Fi kartı seçimi, hazırlığı ve geri yükleme. İlk açık kaynak sürümü.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

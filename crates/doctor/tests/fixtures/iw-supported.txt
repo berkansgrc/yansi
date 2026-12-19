@@ -1,0 +1,13 @@
+Wiphy phy0
+	max # scan SSIDs: 4
+	Supported interface modes:
+		 * managed
+		 * AP
+		 * P2P-client
+		 * P2P-GO
+		 * P2P-device
+	Band 1:
+		Capabilities: 0x19ef
+	valid interface combinations:
+		 * #{ managed } <= 1, #{ P2P-client, P2P-GO } <= 1,
+		   total <= 2, #channels <= 1

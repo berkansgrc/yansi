@@ -1,0 +1,11 @@
+/target/
+/reports/
+/dist/
+*.deb
+.DS_Store
+/tahta-raporu*.json
+/yansi-saha-test*.log
+.env
+.env.*
+*.pem
+*.key

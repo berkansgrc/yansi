@@ -1,0 +1,23 @@
+[package]
+name = "pardus-cast-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+gtk-runtime = ["dep:gtk4", "dep:pardus-cast-media", "dep:libc", "pardus-cast-media/gst-runtime"]
+
+[dependencies]
+pardus-cast-core.workspace = true
+gtk4 = { version = "0.8", optional = true, features = ["v4_8"] }
+pardus-cast-media = { path = "../media", optional = true }
+libc = { version = "0.2", optional = true }
+
+[[bin]]
+name = "pardus-cast"
+path = "src/main.rs"
+required-features = ["gtk-runtime"]

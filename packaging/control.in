@@ -1,0 +1,13 @@
+Package: yansi
+Version: @VERSION@
+Architecture: amd64
+Section: net
+Priority: optional
+Maintainer: Yansi Project <222644446+berkansgrc@users.noreply.github.com>
+Homepage: https://github.com/berkansgrc/yansi
+Installed-Size: @SIZE@
+Depends: libc6 (>= 2.34), libgcc-s1, libgtk-4-1 (>= 4.8), libglib2.0-0t64 (>= 2.74), libpango-1.0-0 (>= 1.50), libgdk-pixbuf-2.0-0 (>= 2.42), libcairo2 (>= 1.16), libgstreamer1.0-0 (>= 1.20), libgstreamer-plugins-base1.0-0 (>= 1.20), librsvg2-common, hicolor-icon-theme, fonts-liberation, perl, pkexec, polkitd, iw, iproute2, network-manager, wpasupplicant, dnsmasq-base, udhcpc, rfkill, gstreamer1.0-tools, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly, gstreamer1.0-libav, gstreamer1.0-x
+Recommends: mate-polkit | polkit-1-auth-agent, pciutils, pulseaudio-utils, gstreamer1.0-alsa, gstreamer1.0-pulseaudio
+Description: Yansi wireless display receiver for smartboards
+ A Turkish GTK4 interface, Wi-Fi Direct and Miracast receiver, GStreamer
+ video and audio playback, and Linux hardware diagnostics for Pardus.

@@ -1,0 +1,17 @@
+[package]
+name = "pardus-cast-receiver"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+pardus-cast-core.workspace = true
+pardus-cast-miracast = { path = "../miracast" }
+pardus-cast-media = { path = "../media" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+serde_json.workspace = true

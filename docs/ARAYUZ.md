@@ -1,0 +1,51 @@
+# Yansı – Türkçe dokunmatik ekran
+
+![GTK4 ana ekranı](yansi-onizleme.png)
+
+Arayüz; Wi-Fi kartı ve tahta adı seçimi, alıcıyı başlatma, bağlantı isteğini kabul/ret, anlık bağlantı durumu, gömülü video görüntüsü, ses açma/kapatma ve tam ekran kontrolleri içerir.
+
+## Pardus 25.2 üzerinde kullanma
+
+Linux x86_64 için `yansi_0.3.0-2_amd64.deb` dosyasını tahtaya kopyalayın ve bulunduğu dizinde çalıştırın:
+
+```bash
+sudo apt install ./yansi_0.3.0-2_amd64.deb
+```
+
+Tahtanın etkin masaüstü oturumunda grafik Polkit yetkilendirme aracısı çalışmalıdır. Grafik uygulamayı normal kullanıcıyla açın. Kurulum sonrası Rust derleyicisi gerekmez.
+
+1. Uygulama menüsünden **Yansı**'yı açın.
+2. Wi-Fi adaptörü için varsayılan **Otomatik** seçimini kullanın. **Yansıtmayı başlat** düğmesine dokunun ve yönetici kimlik doğrulamasını tamamlayın. Yansı boş fiziksel Wi-Fi kartlarını, P2P-client/P2P-GO desteğini, kablosuz engelleme durumunu ve mevcut bağlantıları denetler. Uygun kartı geçici olarak hazırlar. Hata durumunda nedeni ekranda verir.
+3. Ekranda **Bağlantı bekleniyor** görülünce Huawei tabletin Kablosuz Projeksiyon menüsünden `Yansi-Tahta` adını seçin. İsteği 20 saniye içinde **Kabul et** düğmesiyle onaylayın.
+4. Görüntü ve ses arayüz içinde oynatılır. **Tam ekran** ayar panelini gizler; Escape ile geri dönebilirsiniz. **Sesi kapat/aç** uygulama sesini yönetir.
+5. **Yayını durdur** veya uygulamayı kapatmak kablosuz oturumu sonlandırır. Yansı geçici olarak ayırdığı kartın önceki yönetim ve bağlantı ayarını geri yüklemeyi dener. Fiziksel kartta okul ağı bağlantısı varsa otomatik seçim onu atlar; gerekli durumlarda boş uyumlu bir adaptör takın.
+
+Arayüz dışında kalan ağ ve donanım gereksinimleri için [teşhis](TESHIS.md) ve [medya](MEDYA.md) kılavuzlarına bakın. 60 ms ayarı RTP jitter ve TS demux tamponu konfigürasyonudur, ölçülmüş uçtan uca gecikme değildir.
+
+Ağ alıcısını farklı dizine kurduysanız `yansi --receiver /mutlak/yol/ad` ile seçebilirsiniz. Donanım olmadan yalnızca ekran akışını incelemek için `--demo` kullanın; bu mod ağ bağlantısı veya medya yayını açmaz.
+
+## Mimari
+
+GTK arayüzü normal kullanıcıda medya pipeline'ını çalıştırır. RTP datagramları özel Unix soketinden alınıp GStreamer tarafından çözülür; RGBA kareleri bir karelik posta kutusundan GTK Picture bileşenine aktarılır. En-boy oranı korunur ve yeni kare eski kareyi değiştirir. Ses aynı GStreamer pipeline'ında oynatılır. Bağlantı ve kontrol mesajları ayrı Unix stream soketinde tipli JSON olarak taşınır.
+
+Yetkili ağ sürecinin bağlantı olayları ekrandaki durumu yönetir. Gelen isteği kabul veya ret komutları istek adresiyle eşleştirilir. Grafik bağlantısının kapanması alıcının durması için de bir işarettir. Arayüz gerçek bir video karesi almadan "Yayında" durumuna geçmez.
+
+## Geliştirme ve test
+
+Pardus ve Debian tabanlı geliştirme ortamında GTK4 başlıkları için `libgtk-4-dev`, GStreamer için `libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev pkg-config` gereklidir.
+
+```bash
+cargo build --release --locked -p pardus-cast-ui --features gtk-runtime
+cargo build --release --locked -p pardus-cast-receiver
+cargo test --workspace --locked --features pardus-cast-ui/gtk-runtime
+```
+
+Gerçek Linux x86_64 GTK4 4.8 ve GStreamer 1.22 ortamında arayüz, yerel kontrol ve gerçek RTP'den gömülü RGBA kare elde etme yolu doğrulanmıştır. Ayrıca izole konteynerde normal kullanıcı, özel bir test Polkit kuralıyla yalnızca sentetik alıcıyı başlattı; GTK'dan isteği kabul edip sanal ekran ve ses çıkışında H.264/AAC yayını gördü. Tam ekran ve kapatma düğmeleri de denendi. Bu test kuralı Pardus için önerilen üretim politikası değildir ve paketlenmez.
+
+Önceki arayüz sürümünde gerçekleştirilen medya testi:
+
+![GTK içinde sentetik RTP test görüntüsü](arayuz-yayin-test.png)
+
+Gerçek Huawei modelinde ve Pardus Wi-Fi sürücüsünde uçtan uca saha testi hâlâ gereklidir. Arayüz mevcut prototipin tek oturum kısıtını korur; yayın bittikten sonra yeniden başlatılabilir. Yansı .deb paketinde uygulama ve alıcı sabit bir konuma kurulur; Polkit eylemi yönetici kimlik doğrulaması ister.
+
+Teknik kaynaklar: [GTK4 Rust bağları](https://github.com/gtk-rs/gtk4-rs), [GStreamer Rust bağları](https://gstreamer.freedesktop.org/bindings/rust.html).

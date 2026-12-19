@@ -1,0 +1,69 @@
+# Huawei → Pardus Miracast bağlantı prototipi
+
+Bu kılavuz ağ bağlantısının tek başına denenmesini anlatır. Gerçek görüntü/ses oynatımı için [medya kılavuzuna](MEDYA.md) geçin.
+
+## 1. Hazırlık
+
+Önce teşhis aracını tahtada çalıştırın. `iw list` aynı Wi-Fi kartında P2P-client ve P2P-GO modlarını bildirmeli. Prototip kendi wpa_supplicant örneğini açar; mevcut servis kontrolünün sonucu farklı olabilir. Kartın fiziksel radyosunu başka ağ ad alanına taşıyabilen sürücü gerekir.
+
+Tahtanın internet bağlantısı için mevcut Ethernet veya başka fiziksel Wi-Fi kartını kullanın. Deneme için kullanılmayan Wi-Fi adaptörünün adını belirleyin:
+
+```bash
+uname -m
+iw dev
+nmcli device status
+```
+
+Pardus'ta yetkili hesapla gerekli çalışma zamanı araçlarını yükleyin:
+
+```bash
+sudo apt install iw iproute2 network-manager wpasupplicant dnsmasq-base udhcpc
+```
+
+Aracın x86_64 Linux ikili dosyası Rust kurulmadan çalışabilir. ARM64 hedefi için ayrı derleme gereklidir.
+
+## 2. Otomatik kart hazırlığı
+
+Yansı 0.3.0, boş ve Wi-Fi Direct destekli fiziksel kartları kontrol eder. NetworkManager tarafından yönetilen bağlantısız kartı geçici olarak ayırır, bağlantıyı kurar ve oturum sonunda önceki yönetim durumunu geri yükler. Kullanılan kartlar, aynı radyodaki aktif grup arayüzleri ve IP adresi olan kartlar seçilmez. Sürücü ağ ad alanına taşınmayı reddederse gerekçesi gösterilir.
+
+## 3. Alıcıyı başlatın
+
+Yansı kurulum paketi yüklüyse:
+
+```bash
+sudo /usr/lib/yansi/yansi-receiver --interface auto --name Yansi-Tahta-5A
+```
+
+Alıcı hazır satırı çıktığında Huawei tabletin Kablosuz Projeksiyon menüsünü açın ve **Yansi-Tahta-5A** adını arayın. Bağlantıyı seçtikten sonra terminalde gelen isteği `e` yazarak onaylayın. Wi-Fi Direct cihaz adresi kesin olarak biliniyorsa alternatif olarak `--peer AA:BB:CC:DD:EE:FF` ile sadece o cihazın PBC isteklerine izin verilebilir. Bu adres tabletin normal Wi-Fi adresinden farklı olabilir.
+
+Başarı göstergeleri sırayla:
+
+- Alıcı hazır
+- P2P eşleşmesi başlatıldı
+- Wi-Fi Direct grubu kuruldu
+- IP bağlantısı hazır
+- RTSP TCP bağlantısı kuruldu
+- Miracast PLAY kabul edildi
+- İlk MPEG-TS/RTP paketi alındı
+
+Her satırın görülmesi ayrı bir aşamayı doğrular. İlk medya paketi ulaştığında bağlantı prototipi başarıyla çalışmıştır. Tablet modeline ve sürücüsüne göre bu aşamalardan biri başarısız olabilir. Terminalde çıkan hatayı ve son başarılı aşamayı kaydedin.
+
+## 4. Kapatma ve geri alma
+
+Ctrl+C ile kapatın veya tabletin bağlantısını kesin. Uygulama kendi P2P grubunu, yardımcı süreçlerini, geçici çalışma dizinini ve oluşturduğu ağ ad alanını temizler. Otomatik hazırlanan deneme kartı normal kapanışta geri yüklenir. Eski sürümde elle ayırdığınız bir kartı tekrar NetworkManager yönetimine vermek gerekirse, normal kapanıştan sonra:
+
+```bash
+sudo nmcli device set wlan1 managed yes
+```
+
+Kart sürücüsü tarafından yeniden adlandırılırsa `iw dev` ile güncel adını bulun. Zorla SIGKILL veya güç kesintisi sonrası kendi ağ ad alanı/süreçleri kalmış olabilir. Önce `sudo ip netns list` ve `sudo ip netns pids pardus-cast-PID` ile **tam olarak denemeye ait** ad ve süreçleri belirleyin, bunları normal biçimde kapatın ve `sudo ip netns delete pardus-cast-PID` ile ad alanını kaldırın. `PID` örnek yer tutucudur; başka bir ad alanını silmeyin. Wi-Fi kartının geri döndüğünü `iw dev` ile doğrulayın.
+
+## Protokol ve destek sınırları
+
+- Wi-Fi Direct WFD birincil alıcı, PBC eşleşmesi ve tek grup; PIN, kalıcı grup davetleri ve MICE/Google Cast bu aşamada kapsam dışıdır.
+- GO ve istemci rolleri için yerel DHCP; IP adresleri ve DHCP dosyaları ayrı ağ ad alanında tutulur. GO rolünde 192.168.173.0/24 kullanılır. Normal ağa köprü veya internet yönlendirmesi açılmaz.
+- WFD 1.0 RTSP ve UDP MPEG-TS/RTP; H.264 640×480/720p30 adayları, LPCM/AAC yetenek görüşmesi. HDCP, RTCP ve düşen bağlantının otomatik yeniden kurulması sonraki aşamaya bırakılmıştır. GStreamer görüntü/ses çözme ayrı medya oynatıcısıyla kullanılabilir.
+- Çalıştırılabilir dosya yönetici yetkisi ister; bu geliştirme prototipinde ekran arayüzü yoktur. Paketleme aşamasında yetki ayrımı yapılacak.
+- Gerçek Huawei ve gerçek Pardus Wi-Fi kartı henüz test edilmedi.
+
+Kaynaklar: [wpa_supplicant kontrol arayüzü](https://w1.fi/wpa_supplicant/devel/ctrl_iface_page.html), [Linux Wireless P2P](https://wireless.docs.kernel.org/en/latest/en/developers/p2p/howto.html), [WFD RTSP teknik şartnamesi](https://raw.githubusercontent.com/wiki/albfan/miraclecast/files/Wi-Fi_Display_Technical_Specification_v2.1_0.pdf), [Debian udhcpc](https://manpages.debian.org/trixie/udhcpc/udhcpc.8.en.html), [dnsmasq-base](https://packages.debian.org/trixie/dnsmasq-base).

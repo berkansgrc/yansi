@@ -1,0 +1,44 @@
+name: Rust checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            toolchain: stable
+          - os: ubuntu-latest
+            toolchain: '1.74.0'
+          - os: macos-latest
+            toolchain: stable
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: rustup toolchain install '${{ matrix.toolchain }}' --profile minimal --component rustfmt --component clippy
+      - name: Format
+        run: cargo +${{ matrix.toolchain }} fmt --all -- --check
+        if: matrix.toolchain == 'stable'
+      - name: Lint
+        run: cargo +${{ matrix.toolchain }} clippy --workspace --all-targets --locked -- -D warnings
+        if: matrix.toolchain == 'stable'
+      - name: Test
+        run: cargo +${{ matrix.toolchain }} test --workspace --locked
+
+  native-media:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GStreamer development and runtime packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav
+      - name: Lint native media
+        run: cargo clippy --workspace --all-targets --locked --features pardus-cast-ui/gtk-runtime -- -D warnings
+      - name: Test native media
+        run: cargo test --workspace --locked --features pardus-cast-ui/gtk-runtime

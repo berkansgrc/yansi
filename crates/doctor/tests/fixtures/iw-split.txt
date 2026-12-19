@@ -1,0 +1,12 @@
+Wiphy phy0
+	Supported interface modes:
+		 * managed
+		 * P2P-client
+	Band 1:
+	valid interface combinations:
+		 * #{ P2P-client, P2P-GO } <= 1
+Wiphy phy1
+	Supported interface modes:
+		 * managed
+		 * P2P-GO
+	Band 1:

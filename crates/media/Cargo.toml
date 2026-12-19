@@ -1,0 +1,23 @@
+[package]
+name = "pardus-cast-media"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+gst-runtime = ["dep:gstreamer", "dep:gstreamer-app", "dep:gstreamer-video", "dep:libc"]
+
+[dependencies]
+gstreamer = { version = "0.22", optional = true, features = ["v1_20"] }
+gstreamer-app = { version = "0.22", optional = true, features = ["v1_20"] }
+gstreamer-video = { version = "0.22", optional = true, features = ["v1_20"] }
+libc = { version = "0.2", optional = true }
+
+[[bin]]
+name = "pardus-cast-player"
+path = "src/main.rs"
+required-features = ["gst-runtime"]

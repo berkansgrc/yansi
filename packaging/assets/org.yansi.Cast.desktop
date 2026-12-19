@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Yansı
+GenericName=Wireless display receiver
+GenericName[tr]=Kablosuz ekran alıcısı
+Comment=Mirror your tablet on the smartboard
+Comment[tr]=Tablet ekranını akıllı tahtaya yansıtın
+Exec=yansi
+TryExec=yansi
+Icon=org.yansi.Cast
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=Miracast;Wi-Fi;Screen;Wireless;Display;
+Keywords[tr]=Miracast;Kablosuz;Ekran;Yansıtma;Akıllı Tahta;
+StartupNotify=true
+StartupWMClass=org.yansi.Cast
