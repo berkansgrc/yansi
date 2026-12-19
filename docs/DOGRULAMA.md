@@ -49,3 +49,10 @@ Rust 1.100.1 ile toplam 26 test geçti (20 önceki test, 2 P2P/WFD olay ayrışt
 - Debian 13 amd64 ortamında 0.3.0-1 paketi kuruldu. Fiziksel Wi-Fi olmayan sistemde otomatik alıcı anlaşılır hata döndürdü; terminal komutları olmadan kullanılacak grafik akışı hazırlandı.
 - Gerçek Wi-Fi kartı ile NetworkManager ayırma, ağ ad alanına taşıma, geri yükleme ve Huawei bağlantısı tahtada saha testi gerektirir.
 - Resmî Pardus 25.2 amd64 ortamında Yansı 0.3.0-1 paketi imzalı depolar kullanılarak kuruldu ve `dpkg -V yansi` başarılı oldu. Otomatik seçim Wi-Fi olmayan ortamda anlaşılır hata verdi, gerekli GStreamer eklentileri bulundu ve paket başarıyla kaldırıldı.
+
+## Yansı 0.3.0-2 — MIT açık kaynak paket revizyonu
+
+- MIT lisansı, üçüncü taraf Rust lisansları, kaynak deposu bağlantısı ve AppStream mağaza verisi pakete eklendi; uygulamanın 0.3.0 ikilileri kullanıldı.
+- `desktop-file-validate` ve `appstreamcli validate --no-net` başarılı. AppStream mevcut büyük harfli `org.yansi.Cast` kimliği için yalnızca biçim önerisi bildirdi.
+- Resmî Pardus 25.2 amd64 ortamına 0.3.0-2 paketi imzalı depolarla kuruldu. `dpkg -V`, MIT lisansı ve AppStream dosyaları, komut sürümü ve uygulama yardım çıktısı doğrulandı. Kaldırma testi başarılı.
+- Dosya bütünlüğü SHA-256 kontrol toplamıyla doğrulandı. GitHub Releases ön sürümünde aynı `.deb` ve kontrol toplamı yayımlanır.

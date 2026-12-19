@@ -13,3 +13,5 @@
 Paket kurulum ve kaldırma testleri Pardus 25.2 ve Debian 13 üzerinde doğrulanmıştır. Gerçek Huawei tablet ve akıllı tahta Wi-Fi donanımıyla uçtan uca test henüz tamamlanmamıştır. Bu nedenle sürüm ön sürüm olarak sunulmaktadır.
 
 [Pardus kullanım kılavuzu](https://github.com/berkansgrc/yansi/blob/main/docs/ARAYUZ.md) · [Hata bildir](https://github.com/berkansgrc/yansi/issues)
+
+0.3.0-2 paket revizyonu resmî Pardus 25.2 amd64 ortamında yeniden kuruldu ve kaldırıldı. MIT lisansı ve AppStream mağaza dosyaları doğrulandı.
