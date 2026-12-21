@@ -23,8 +23,8 @@ Saha testi tamamlandıktan sonra Yansı'nın Pardus Yazılım Merkezi'nde incele
 ## İnceleme için bağlantılar
 
 - [Kaynak kod](https://github.com/berkansgrc/yansi)
-- [Deneysel 0.3.1 sürümü](https://github.com/berkansgrc/yansi/releases/tag/v0.3.1)
-- [Kurulum paketi](https://github.com/berkansgrc/yansi/releases/download/v0.3.1/yansi_0.3.1-1_amd64.deb)
+- [Deneysel 0.3.2 sürümü](https://github.com/berkansgrc/yansi/releases/tag/v0.3.2)
+- [Kurulum paketi](https://github.com/berkansgrc/yansi/releases/download/v0.3.2/yansi_0.3.2-1_amd64.deb)
 - [Logo](../packaging/assets/yansi.svg)
 - [AppStream metaverisi](../packaging/assets/org.yansi.Cast.metainfo.xml)
 - [Ana ekran önizlemesi](yansi-onizleme.png)

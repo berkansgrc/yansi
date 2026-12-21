@@ -1,4 +1,5 @@
 mod session;
+mod update_button;
 use gtk::{gdk, gio, glib, prelude::*};
 use gtk4 as gtk;
 use pardus_cast_core::control::{ReceiverCommand, ReceiverEvent};
@@ -76,6 +77,7 @@ struct Widgets {
     board: gtk::Label,
     picture: gtk::Picture,
     footer: gtk::Label,
+    update: gtk::Button,
 }
 
 fn label(text: &str, class: &str, x: f32) -> gtk::Label {
@@ -191,8 +193,7 @@ fn build_widgets(app: &gtk::Application, demo: bool) -> Widgets {
 
     let content = gtk::Box::new(gtk::Orientation::Horizontal, 20);
     content.set_vexpand(true);
-    let sidebar = gtk::Box::new(gtk::Orientation::Vertical, 16);
-    sidebar.add_css_class("panel");
+    let sidebar = gtk::Box::new(gtk::Orientation::Vertical, 8);
     sidebar.set_size_request(300, -1);
     let settings = gtk::Box::new(gtk::Orientation::Vertical, 8);
     settings.append(&label("Tahta ayarları", "panel-title", 0.0));
@@ -233,7 +234,6 @@ fn build_widgets(app: &gtk::Application, demo: bool) -> Widgets {
     sidebar.append(&latency);
     let start = button("Yansıtmayı başlat", Some("primary"));
     start.set_size_request(-1, 60);
-    sidebar.append(&start);
     let request = gtk::Box::new(gtk::Orientation::Vertical, 8);
     request.add_css_class("request");
     request.append(&label("Bağlanmak isteyen cihaz", "request-title", 0.0));
@@ -254,7 +254,8 @@ fn build_widgets(app: &gtk::Application, demo: bool) -> Widgets {
         .child(&sidebar)
         .build();
     // Hide the entire scroll container when the window is full-screen during playback.
-    let side_container = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    let side_container = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    side_container.add_css_class("panel");
     side_container.set_hexpand(false);
     side_container.set_size_request(330, -1);
     sidebar_scroll.set_hexpand(false);
@@ -262,6 +263,7 @@ fn build_widgets(app: &gtk::Application, demo: bool) -> Widgets {
     sidebar_scroll.set_max_content_width(340);
     sidebar_scroll.set_propagate_natural_width(false);
     side_container.append(&sidebar_scroll);
+    side_container.append(&start);
     sidebar_scroll.set_vexpand(true);
     content.append(&side_container);
 
@@ -316,7 +318,13 @@ fn build_widgets(app: &gtk::Application, demo: bool) -> Widgets {
         "footer",
         0.0,
     );
-    root.append(&footer);
+    let bottom = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+    footer.set_hexpand(true);
+    bottom.append(&footer);
+    let update = button("Güncellemeleri denetle", None);
+    update.set_visible(!demo);
+    bottom.append(&update);
+    root.append(&bottom);
     window.set_child(Some(&root));
     Widgets {
         window,
@@ -342,6 +350,7 @@ fn build_widgets(app: &gtk::Application, demo: bool) -> Widgets {
         board,
         picture,
         footer,
+        update,
     }
 }
 
@@ -349,6 +358,8 @@ fn render(w: &Widgets, state: &State, demo: bool) {
     let active =
         state.session.is_some() || (demo && !matches!(state.phase, Phase::Idle | Phase::Error(_)));
     w.start.set_sensitive(!active);
+    w.update.set_sensitive(!active);
+    w.update.set_visible(!demo && !active);
     w.adapter_combo.set_sensitive(!active && !demo);
     w.name.set_sensitive(!active);
     w.latency.set_sensitive(!active);
@@ -500,6 +511,9 @@ fn activate(app: &gtk::Application, options: Rc<Options>) {
         counts: (0, 0),
         closed: false,
     }));
+    if !options.demo {
+        update_button::connect(&w.update);
+    }
     refresh_adapters(&w, options.demo);
     render(&w, &state.borrow(), options.demo);
     {

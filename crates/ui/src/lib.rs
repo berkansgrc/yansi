@@ -116,3 +116,6 @@ mod tests {
         assert_eq!(phase, Phase::Idle);
     }
 }
+
+#[cfg(unix)]
+pub mod update;

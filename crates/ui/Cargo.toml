@@ -12,6 +12,7 @@ default = []
 gtk-runtime = ["dep:gtk4", "dep:pardus-cast-media", "dep:libc", "pardus-cast-media/gst-runtime"]
 
 [dependencies]
+serde_json.workspace = true
 pardus-cast-core.workspace = true
 gtk4 = { version = "0.8", optional = true, features = ["v4_8"] }
 pardus-cast-media = { path = "../media", optional = true }

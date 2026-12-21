@@ -8,10 +8,10 @@ Arayüz; Wi-Fi kartı ve tahta adı seçimi, alıcıyı başlatma, bağlantı is
 
 Miracast destekli bir Android tablet kullanın. Menü adı cihazınıza göre değişebilir.
 
-Linux x86_64 için `yansi_0.3.1-1_amd64.deb` dosyasını tahtaya kopyalayın ve bulunduğu dizinde çalıştırın:
+Linux x86_64 için `yansi_0.3.2-1_amd64.deb` dosyasını tahtaya kopyalayın ve bulunduğu dizinde çalıştırın:
 
 ```bash
-sudo apt install ./yansi_0.3.1-1_amd64.deb
+sudo apt install ./yansi_0.3.2-1_amd64.deb
 ```
 
 Tahtanın etkin masaüstü oturumunda grafik Polkit yetkilendirme aracısı çalışmalıdır. Grafik uygulamayı normal kullanıcıyla açın. Kurulum sonrası Rust derleyicisi gerekmez.
@@ -51,3 +51,15 @@ Gerçek Linux x86_64 GTK4 4.8 ve GStreamer 1.22 ortamında arayüz, yerel kontro
 Gerçek Android tablette ve Pardus Wi-Fi sürücüsünde uçtan uca saha testi hâlâ gereklidir. Arayüz mevcut prototipin tek oturum kısıtını korur; yayın bittikten sonra yeniden başlatılabilir. Yansı .deb paketinde uygulama ve alıcı sabit bir konuma kurulur; Polkit eylemi yönetici kimlik doğrulaması ister.
 
 Teknik kaynaklar: [GTK4 Rust bağları](https://github.com/gtk-rs/gtk4-rs), [GStreamer Rust bağları](https://gstreamer.freedesktop.org/bindings/rust.html).
+
+## Otomatik güncellemeler
+
+0.3.2 ile birlikte Yansı açılırken GitHub’daki `berkansgrc/yansi` deposunun son 30 yayınına bakar. Bu deneysel kanala ön sürümler de dahildir. Denetim altı saatte bir, hata halinde 30 dakika sonra yinelenir. Aktif alıcı oturumunda yeni denetim başlamaz. Daha önce başlayan bir indirme arka planda bitebilir. Demo modunda güncelleyici devre dışıdır.
+
+1. Ana ekranda **Güncellemeleri denetle** ile elle de kontrol edebilirsiniz.
+2. Yeni paket hazır olduğunda sağ alttaki **Güncelle** düğmesine dokunun. Yansı paketi tekrar denetler ve Pardus Paket Kurucu’yu açar. Kurucu bulunamazsa sistemin varsayılan Debian paket uygulaması kullanılır.
+3. Kurulumu onaylayın. Başarıyla tamamlandığında Yansı’yı kapatıp yeniden açın. Kurulumu iptal ederseniz yeniden denetleyerek pakete dönebilirsiniz.
+
+GitHub'a HTTPS üzerinden sürüm ve dosya istekleri gider. Yansı bu isteklere tablet adı, ekran içeriği veya teşhis raporu eklemez. İnternet yoksa yerel yansıtma kullanılabilir. İndirme için curl ve CA sertifikaları yeni .deb paketinin bağımlılıklarına eklendi.
+
+Paketler kullanıcı önbelleğinde (`$XDG_CACHE_HOME/yansi/updates`, varsayılan olarak `~/.cache/yansi/updates`) tutulur. Yalnızca sürüm etiketiyle eşleşen sayısal sürüm ve paket revizyonuna sahip amd64 .deb dosyaları kabul edilir. 32 MiB sınırı uygulanır. SHA-256 değeri aynı GitHub yayınının dosya verisinden alınır. Bu kontrol aktarım bütünlüğü sağlar, bağımsız bir yayıncı imzası sağlamaz. Depo ve yayın hesabının güvenilirliği gereklidir.

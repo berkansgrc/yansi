@@ -79,3 +79,13 @@ Ayrı Pardus 23.5 ve 25.2 amd64 konteynerlerinde aynı dosyayla kurulum (`apt-ge
 - Linux ARM64 üzerinde varsayılan 36 Rust testi geçti. Emüle edilen amd64 ortamında eksik komut testi `Missing` yerine `Nonzero` gördü. Bu ortamda diğer 35 test geçti.
 - GTK demo arayüzünde ana ekran ve örnek bağlantı isteği Xvfb ile görüntülendi. İki önizleme bu çalıştırmadan alındı.
 - Pardus 23.5 ve 25.2 amd64 konteynerlerinde 0.3.0-3 üzerinden yükseltme, paket bütünlüğü, dinamik bağlantılar, kaldırma ve yeniden kurulum doğrulandı. Fiziksel Miracast bağlantısı test edilmedi.
+
+## Yansı 0.3.2-1 — Otomatik güncellemeler
+
+- Sürüm ve revizyon sıralaması, taslakların ve uyumsuz mimarilerin elenmesi, hatalı SHA-256 alanı ve eski paketlerin reddi için birim testleri eklendi. Emüle amd64 ortamında 37 test geçti. Önceki emülatör sorunu nedeniyle eksik komut testi bu koşuda dışarıda bırakıldı.
+- Canlı GitHub testinde 0.3.1-1 dosyası indirildi, özeti ve Debian üstverisi denetlendi. Dosya değiştirildikten sonra yeniden doğrulama başarısız oldu. Bu test ağ gerektirdiği için ayrı çalıştırılır.
+- Pardus 23.5 ve 25.2 amd64 konteynerlerinde 0.3.1-1 üzerinden yükseltme, paket bütünlüğü, komut satırı sürümü ve yardım çıktıları kontrol edildi. Xvfb üzerinde GTK güncelleme düğmesi denendi. Gerçek tahtada yönetici onayı ve kablosuz yayın testi beklemektedir.
+
+```sh
+cargo test --locked -p pardus-cast-ui live_download -- --ignored --nocapture
+```
