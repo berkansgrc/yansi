@@ -1,4 +1,4 @@
-# Huawei → Pardus Miracast bağlantı prototipi
+# Android tablet → Pardus Miracast bağlantı prototipi
 
 Bu kılavuz ağ bağlantısının tek başına denenmesini anlatır. Gerçek görüntü/ses oynatımı için [medya kılavuzuna](MEDYA.md) geçin.
 
@@ -24,7 +24,7 @@ Aracın x86_64 Linux ikili dosyası Rust kurulmadan çalışabilir. ARM64 hedefi
 
 ## 2. Otomatik kart hazırlığı
 
-Yansı 0.3.0, boş ve Wi-Fi Direct destekli fiziksel kartları kontrol eder. NetworkManager tarafından yönetilen bağlantısız kartı geçici olarak ayırır, bağlantıyı kurar ve oturum sonunda önceki yönetim durumunu geri yükler. Kullanılan kartlar, aynı radyodaki aktif grup arayüzleri ve IP adresi olan kartlar seçilmez. Sürücü ağ ad alanına taşınmayı reddederse gerekçesi gösterilir.
+Yansı 0.3.1, boş ve Wi-Fi Direct destekli fiziksel kartları kontrol eder. NetworkManager tarafından yönetilen bağlantısız kartı geçici olarak ayırır, bağlantıyı kurar ve oturum sonunda önceki yönetim durumunu geri yükler. Kullanılan kartlar, aynı radyodaki aktif grup arayüzleri ve IP adresi olan kartlar seçilmez. Sürücü ağ ad alanına taşınmayı reddederse gerekçesi gösterilir.
 
 ## 3. Alıcıyı başlatın
 
@@ -34,7 +34,7 @@ Yansı kurulum paketi yüklüyse:
 sudo /usr/lib/yansi/yansi-receiver --interface auto --name Yansi-Tahta-5A
 ```
 
-Alıcı hazır satırı çıktığında Huawei tabletin Kablosuz Projeksiyon menüsünü açın ve **Yansi-Tahta-5A** adını arayın. Bağlantıyı seçtikten sonra terminalde gelen isteği `e` yazarak onaylayın. Wi-Fi Direct cihaz adresi kesin olarak biliniyorsa alternatif olarak `--peer AA:BB:CC:DD:EE:FF` ile sadece o cihazın PBC isteklerine izin verilebilir. Bu adres tabletin normal Wi-Fi adresinden farklı olabilir.
+Alıcı hazır satırı çıktığında Android tabletin kablosuz ekran menüsünü açın ve **Yansi-Tahta-5A** adını arayın. Bağlantıyı seçtikten sonra terminalde gelen isteği `e` yazarak onaylayın. Wi-Fi Direct cihaz adresi kesin olarak biliniyorsa alternatif olarak `--peer AA:BB:CC:DD:EE:FF` ile sadece o cihazın PBC isteklerine izin verilebilir. Bu adres tabletin normal Wi-Fi adresinden farklı olabilir.
 
 Başarı göstergeleri sırayla:
 
@@ -64,6 +64,6 @@ Kart sürücüsü tarafından yeniden adlandırılırsa `iw dev` ile güncel ad�
 - GO ve istemci rolleri için yerel DHCP; IP adresleri ve DHCP dosyaları ayrı ağ ad alanında tutulur. GO rolünde 192.168.173.0/24 kullanılır. Normal ağa köprü veya internet yönlendirmesi açılmaz.
 - WFD 1.0 RTSP ve UDP MPEG-TS/RTP; H.264 640×480/720p30 adayları, LPCM/AAC yetenek görüşmesi. HDCP, RTCP ve düşen bağlantının otomatik yeniden kurulması sonraki aşamaya bırakılmıştır. GStreamer görüntü/ses çözme ayrı medya oynatıcısıyla kullanılabilir.
 - Çalıştırılabilir dosya yönetici yetkisi ister; bu geliştirme prototipinde ekran arayüzü yoktur. Paketleme aşamasında yetki ayrımı yapılacak.
-- Gerçek Huawei ve gerçek Pardus Wi-Fi kartı henüz test edilmedi.
+- Gerçek Android tablet ve gerçek Pardus Wi-Fi kartı henüz test edilmedi.
 
 Kaynaklar: [wpa_supplicant kontrol arayüzü](https://w1.fi/wpa_supplicant/devel/ctrl_iface_page.html), [Linux Wireless P2P](https://wireless.docs.kernel.org/en/latest/en/developers/p2p/howto.html), [WFD RTSP teknik şartnamesi](https://raw.githubusercontent.com/wiki/albfan/miraclecast/files/Wi-Fi_Display_Technical_Specification_v2.1_0.pdf), [Debian udhcpc](https://manpages.debian.org/trixie/udhcpc/udhcpc.8.en.html), [dnsmasq-base](https://packages.debian.org/trixie/dnsmasq-base).

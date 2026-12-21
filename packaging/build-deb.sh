@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
-version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' "$root/Cargo.toml")-3
+version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' "$root/Cargo.toml")-1
 output=${1:-"$root/dist/yansi_${version}_amd64.deb"}
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT HUP INT TERM

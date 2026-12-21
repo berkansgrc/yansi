@@ -28,7 +28,7 @@ with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as control:
     emit("starting")
     emit("ready", name=args.name)
     time.sleep(1)
-    emit("request", peer=peer, name="Sentetik Huawei kaynağı")
+    emit("request", peer=peer, name="Sentetik Android kaynağı")
     decision = json.loads(reader.readline())
     if decision != {"command": "accept", "peer": peer}:
         emit("stopped")

@@ -9,6 +9,9 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
+const IDLE_HINT: &str =
+    "Yansıtmayı başlatın. Ardından Android tabletinizde kablosuz ekran menüsünü açın.";
+
 struct Options {
     receiver: PathBuf,
     demo: bool,
@@ -292,11 +295,7 @@ fn build_widgets(app: &gtk::Application, demo: bool) -> Widgets {
     let title = label("Tablet ekranını yansıt", "stage-title", 0.5);
     title.set_justify(gtk::Justification::Center);
     placeholder.append(&title);
-    let description = label(
-        "Yansıtmayı başlatın, ardından Huawei tabletinizde Kablosuz Projeksiyon’u açın.",
-        "stage-body",
-        0.5,
-    );
+    let description = label(IDLE_HINT, "stage-body", 0.5);
     description.set_max_width_chars(42);
     description.set_justify(gtk::Justification::Center);
     placeholder.append(&description);
@@ -398,15 +397,13 @@ fn render(w: &Widgets, state: &State, demo: bool) {
     }
     w.title.set_label(state.phase.title());
     let description = match &state.phase {
-        Phase::Idle => {
-            "Yansıtmayı başlatın, ardından Huawei tabletinizde Kablosuz Projeksiyon’u açın.".into()
-        }
+        Phase::Idle => IDLE_HINT.into(),
         Phase::Starting => {
             "Wi-Fi kartı kontrol ediliyor ve hazırlanıyor. Açılan yönetici yetkilendirmesini tamamlayın."
                 .into()
         }
         Phase::Ready => {
-            "Huawei tabletinizin kablosuz projeksiyon listesinde bu tahta adını seçin.".into()
+            "Android tabletinizdeki cihaz listesinden bu tahtayı seçin.".into()
         }
         Phase::Request { .. } => {
             "Bağlantıyı başlatan cihazı kontrol edin. 20 saniye içinde Kabul et düğmesine dokunun."
@@ -664,7 +661,7 @@ fn activate(app: &gtk::Application, options: Rc<Options>) {
                 s.demo_at = None;
                 s.phase.apply(ReceiverEvent::Request {
                     peer: "00:11:22:33:44:55".into(),
-                    name: Some("Örnek Huawei tablet".into()),
+                    name: Some("Örnek Android tablet".into()),
                 });
                 update = true;
             }

@@ -110,7 +110,7 @@ impl Report {
             assessment,
             checks,
             limitations: vec![
-                "Bu araç bağlantı kurmaz; Huawei modelinin Miracast desteğini ve uçtan uca yansıtmayı doğrulamaz.".into(),
+                "Bu araç Android tabletinizin Miracast desteğini veya ekran yansıtmayı sınamaz.".into(),
                 "Wi-Fi Direct modları, WFD API'si ve eklenti varlığı; sürücü kararlılığı, codec uyumu, donanımsal çözme veya ağ eşzamanlılığı garantisi değildir.".into(),
                 "Komutların ham çıktısı, SSID, MAC/IP adresi ve makine adı rapora eklenmez. Ortam/aygıt açıklamaları paylaşılmadan önce gözden geçirilmelidir.".into(),
             ],

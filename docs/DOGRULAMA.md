@@ -13,7 +13,7 @@ Testler; örnek Linux radyo çıktıları, eksik komut, izin/komut hatası, çok
 
 Linux x86_64 ikili dosyası çapraz derlendi; gerçek Linux üzerinde çalıştırılmadı. Linux toplama mantığı sahte Host/Runner verileriyle sınandı. macOS'taki CLI testleri Linux komutlarının çalıştırılmadığını doğruladı.
 
-Henüz doğrulanmayanlar: Pardus 25.2 üzerinde gerçek komut çıktıları ve D-Bus erişimi, tahtanın Wi-Fi sürücüsü/firmware'i, Huawei protokol desteği, WFD duyurusu, bağlantı, görüntü/ses oynatma, gecikme ve ders süresi kararlılığı. Bunlar hedef tahtada ve sonraki alıcı prototipinde ölçülecek.
+Henüz doğrulanmayanlar: Pardus 25.2 üzerinde gerçek komut çıktıları ve D-Bus erişimi, tahtanın Wi-Fi sürücüsü/firmware'i, tabletin protokol desteği, WFD duyurusu, bağlantı, görüntü/ses oynatma, gecikme ve ders süresi kararlılığı. Bunlar hedef tahtada ve sonraki alıcı prototipinde ölçülecek.
 
 ## Bağlantı prototipi doğrulaması
 
@@ -30,7 +30,7 @@ Rust 1.100.1 ile toplam 26 test geçti (20 önceki test, 2 P2P/WFD olay ayrışt
 
 - macOS yerel çalışma alanında 33 Rust testi başarılı oldu. Linux x86_64 (GTK4 4.8.3 / GStreamer 1.22) konteynerinde 34 test başarılı oldu; önceki emülatöre özgü eksik komut testi ayrı macOS çalışmasında geçti. Yeni GTK durum makinesi, Unix kontrol mesajları, doğru cihaz adresini onaylama ve gerçek RTP'den RGBA çerçeve elde etme testleri başarılı. GTK/GStreamer özellikleri etkin Linux Clippy kontrolü başarılı.
 - Sanal X11 ekranı üzerinde GTK arayüzü normal Linux kullanıcısıyla açıldı. İzole Polkit kuralıyla yalnızca sentetik test alıcısı çalıştırıldı; kullanıcı arayüzünden gelen istek kabul edildi, H.264/AAC görüntü ve ses tamponları oluştu, görüntü GTK Picture içinde gösterildi. Tam ekran görünümü ve durdurma ile tekrar hazır ekrana dönüş doğrulandı. [Ekran görüntüleri](ARAYUZ.md).
-- GUI ve ağ alıcısı Linux x86_64 için ayrı derlendi. Gerçek Huawei ve Pardus tahtası, fiziksel dokunmatik ekran, okul ortamındaki Polkit aracısı, donanım performansı ve uzun ders süresi kabul testi henüz doğrulanmadı.
+- GUI ve ağ alıcısı Linux x86_64 için ayrı derlendi. Gerçek Android tablet ve Pardus tahtası, fiziksel dokunmatik ekran, okul ortamındaki Polkit aracısı, donanım performansı ve uzun ders süresi kabul testi henüz doğrulanmadı.
 
 ## Yansı 0.2.0-1 (amd64)
 
@@ -40,14 +40,14 @@ Rust 1.100.1 ile toplam 26 test geçti (20 önceki test, 2 P2P/WFD olay ayrışt
 - Kurulu uygulama normal kullanıcıyla Xvfb altında başarıyla çalıştırıldı. `rtpjitterbuffer`, `rtpmp2tdepay`, `tsdemux`, `h264parse`, `avdec_h264`, `avdec_aac` ve `autoaudiosink` eklentileri bulundu. Masaüstü girdisi ve `dpkg -V yansi` kontrolü başarılı.
 - Pardus test ortamında `apt remove yansi` ile ikili dosyaların, simgenin, masaüstü girdisinin ve Polkit eyleminin kaldırıldığı doğrulandı.
 - Debian 13 minimal konteynerinde kurulum ve kaldırma başarılı. Debian görüntüsünün doküman hariç tutma ayarı bazı sıkıştırılmış kılavuzları kurulumdan hariç tuttu; Pardus paket bütünlüğü doğrulandı.
-- Gerçek Huawei tablet, akıllı tahta Wi-Fi adaptörü ve fiziksel görüntü/ses çıkışıyla saha testi bekliyor.
+- Gerçek Android tablet, akıllı tahta Wi-Fi adaptörü ve fiziksel görüntü/ses çıkışıyla saha testi bekliyor.
 
 ## Yansı 0.3.0 — otomatik Wi-Fi hazırlığı
 
 - GTK ekranı varsayılan **Otomatik** kart seçimi ve **Yansıtmayı başlat** düğmesiyle Linux amd64 ortamında çalıştırıldı; demo bağlantı isteği görüldü.
 - Rust çalışma alanında 33 test ve Linux alıcı ikilisinde 5 test başarılı. Yeni testler aynı fiziksel radyodaki aktif P2P grubunun reddedilmesini, farklı radyoların bağımsız değerlendirilmesini ve aktif IP adresinin korunduğunu doğrular.
 - Debian 13 amd64 ortamında 0.3.0-1 paketi kuruldu. Fiziksel Wi-Fi olmayan sistemde otomatik alıcı anlaşılır hata döndürdü; terminal komutları olmadan kullanılacak grafik akışı hazırlandı.
-- Gerçek Wi-Fi kartı ile NetworkManager ayırma, ağ ad alanına taşıma, geri yükleme ve Huawei bağlantısı tahtada saha testi gerektirir.
+- Gerçek Wi-Fi kartı ile NetworkManager ayırma, ağ ad alanına taşıma, geri yükleme ve Android tablet bağlantısı tahtada saha testi gerektirir.
 - Resmî Pardus 25.2 amd64 ortamında Yansı 0.3.0-1 paketi imzalı depolar kullanılarak kuruldu ve `dpkg -V yansi` başarılı oldu. Otomatik seçim Wi-Fi olmayan ortamda anlaşılır hata verdi, gerekli GStreamer eklentileri bulundu ve paket başarıyla kaldırıldı.
 
 ## Yansı 0.3.0-2 — MIT açık kaynak paket revizyonu
@@ -73,3 +73,9 @@ python3 packaging/check-deb.py dist/yansi_0.3.0-3_amd64.deb
 ```
 
 Ayrı Pardus 23.5 ve 25.2 amd64 konteynerlerinde aynı dosyayla kurulum (`apt-get install --no-install-recommends`), `apt-get check`, `dpkg -V yansi`, arayüz ve oynatıcı için `ldd -r`, `yansi --help`, `yansi-doctor --version` ve kaldırma başarılı oldu. GStreamer eklentileri `rtpjitterbuffer`, `rtpmp2tdepay`, `tsdemux`, `h264parse`, `avdec_h264`, `avdec_aac` ve `autoaudiosink` iki ortamda da bulundu.
+
+## Yansı 0.3.1-1 — Android tablet yönergeleri
+
+- Linux ARM64 üzerinde varsayılan 36 Rust testi geçti. Emüle edilen amd64 ortamında eksik komut testi `Missing` yerine `Nonzero` gördü. Bu ortamda diğer 35 test geçti.
+- GTK demo arayüzünde ana ekran ve örnek bağlantı isteği Xvfb ile görüntülendi. İki önizleme bu çalıştırmadan alındı.
+- Pardus 23.5 ve 25.2 amd64 konteynerlerinde 0.3.0-3 üzerinden yükseltme, paket bütünlüğü, dinamik bağlantılar, kaldırma ve yeniden kurulum doğrulandı. Fiziksel Miracast bağlantısı test edilmedi.

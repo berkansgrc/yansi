@@ -65,7 +65,7 @@ SSID, MAC/IP adresi, bağlantı profili, kullanıcı/makine adı ve komutların 
 - Gerekli kontrollerden biri `fail` ise `blocked`; aksi halde biri `unknown`/`warning` ise `incomplete`; tümü `pass` ise `needs_device_test`.
 - Bilgilendirici kontroller sonucu engellemez. Hiç gerekli kontrol olmaması başarı sayılmaz.
 
-Sonraki aşamaya geçmek için raporla birlikte Huawei'nin tam modeli, yazılım sürümü ve kablosuz projeksiyon menü adı kaydedilmeli. Tabletin listesinde görünen Miracast alıcısını başlatmak için [arayüz kılavuzunu](ARAYUZ.md) kullanın.
+Sonraki aşamaya geçmek için raporla birlikte Android tabletin tam modeli, yazılım sürümü ve kablosuz projeksiyon menü adı kaydedilmeli. Tabletin listesinde görünen Miracast alıcısını başlatmak için [arayüz kılavuzunu](ARAYUZ.md) kullanın.
 
 ## Teknik kaynaklar
 

@@ -78,9 +78,12 @@ pub fn collect(host: &impl Host, platform: &str, arch: &str) -> Report {
     media(host, &mut checks);
     desktop(host, &mut checks);
     checks.push(Check::new(
-        "tablet", "Huawei tablet ve uçtan uca doğrulama", false, Status::Unknown,
+        "tablet",
+        "Android tablet ve uçtan uca doğrulama",
+        false,
+        Status::Unknown,
         "Tabletin tam modeli, yazılım sürümü ve Miracast desteği bu bilgisayardan belirlenemez.",
-        "Huawei model/sürümünü kaydedin; alıcı prototipi hazır olduğunda gerçek bağlantı testi yapın.",
+        "Tablet modelini ve Android sürümünü kaydedin. Miracast ile bağlantıyı deneyin.",
     ));
     Report::new(platform, arch, checks)
 }

@@ -198,7 +198,7 @@ fn approve(mac: &str, expected: Option<&str>) -> io::Result<bool> {
     if let Some(expected) = expected {
         return Ok(mac == expected);
     }
-    println!("PBC bağlantı isteği: {mac}. Huawei tablette az önce tahtayı seçtiyseniz 20 saniye içinde 'e' yazıp Enter'a basın.");
+    println!("PBC bağlantı isteği: {mac}. Android tablette az önce tahtayı seçtiyseniz 20 saniye içinde 'e' yazıp Enter'a basın.");
     io::stdout().flush()?;
     let deadline = Instant::now() + Duration::from_secs(20);
     while !stopped() && Instant::now() < deadline {
@@ -229,7 +229,7 @@ fn wait_group(
     let mut deadline = Instant::now();
     ctrl.ok("P2P_FIND")?;
     println!(
-        "Alıcı hazır: {}. Huawei Kablosuz Projeksiyon menüsünde aratın.",
+        "Alıcı hazır: {}. Android tabletinizin kablosuz ekran menüsünde arayın.",
         options.name
     );
     emit(

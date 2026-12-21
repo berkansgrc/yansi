@@ -2,16 +2,16 @@
 
 ## Amaç ve bilinen ortam
 
-Huawei tabletin ekranını, tabletin kendi kablosuz projeksiyon menüsünden Pardus 25.2 kurulu akıllı tahtaya kablosuz yansıtmak. Tahtada geliştirilecek uygulamanın dili Rust olacak.
+Android tabletin ekranını, tabletin kendi kablosuz projeksiyon menüsünden Pardus 25.2 kurulu akıllı tahtaya kablosuz yansıtmak. Tahtada geliştirilecek uygulamanın dili Rust olacak.
 
-Bilinenler: tablet Huawei; hedef işletim sistemi Pardus 25.2; kullanıcı aynı tabletle tahtanın önceki Windows kurulumuna kablosuz yansıtma yapabiliyordu. Tabletin tam modeli, Android/EMUI/HarmonyOS sürümü, tahtanın modeli, Pardus'un ETAP varyantı olup olmadığı, Wi-Fi donanımı ve masaüstü oturumu henüz doğrulanmadı.
+Bilinenler: ilk test cihazı bir Android tablet; hedef işletim sistemi Pardus 25.2; kullanıcı aynı tabletle tahtanın önceki Windows kurulumuna kablosuz yansıtma yapabiliyordu. Tabletin tam modeli, Android/EMUI/HarmonyOS sürümü, tahtanın modeli, Pardus'un ETAP varyantı olup olmadığı, Wi-Fi donanımı ve masaüstü oturumu henüz doğrulanmadı.
 
 **Ana yaklaşım: tahtayı Miracast alıcısı yapmak.** Bu bir çalışma hipotezidir; önce gerçek cihazlarla doğrulanacak. Başlangıçta tablete uygulama yükleme gerektirmeyen kullanım hedeflenir. Miracast desteklenmiyorsa alternatif yaklaşım ayrı bir kapsam kararı olacaktır.
 
 ## Teknik dayanak ve belirsizlikler
 
 - Android cihazların kablosuz ekran menüsü üreticiye göre Miracast veya Google Cast kullanabilir. Menü adından tek başına protokol çıkarılamaz. [ScreenBeam üretici açıklaması](https://commercial.screenbeam.com/en/support/why-cant-my-android-device-connect).
-- Linux'ta alıcı yaklaşımı için MiracleCast incelenebilir. Proje alıcı rolünü ve P2P donanımı gereksinimini belgeliyor. Pardus forumunda da bu tabanı kullanan bir uyarlamanın çalıştığı bildirilmiş. Bu bir topluluk deneyimidir; Pardus 25.2 ve kullanıcının Huawei modeli için doğrulama sayılmaz. [MiracleCast](https://github.com/albfan/miraclecast), [Pardus topluluk deneyimi](https://forum.pardus.org.tr/t/cozuldu-pardus-tahtaya-tablet-telefon-laptop-yansitma/33661).
+- Linux'ta alıcı yaklaşımı için MiracleCast incelenebilir. Proje alıcı rolünü ve P2P donanımı gereksinimini belgeliyor. Pardus forumunda da bu tabanı kullanan bir uyarlamanın çalıştığı bildirilmiş. Bu bir topluluk deneyimidir; Pardus 25.2 ve kullanıcının Android tablet modeli için doğrulama sayılmaz. [MiracleCast](https://github.com/albfan/miraclecast), [Pardus topluluk deneyimi](https://forum.pardus.org.tr/t/cozuldu-pardus-tahtaya-tablet-telefon-laptop-yansitma/33661).
 - GNOME Network Displays'in belgelenen ana yönü Linux ekranını başka alıcıya göndermektir. Bizim ihtiyacımız tablet görüntüsünü almak olduğundan onu doğrudan çözüm olarak seçmiyoruz. [Proje belgesi](https://github.com/GNOME/gnome-network-displays/blob/master/README.md).
 
 Windows'ta çalışmış olması donanım için olumlu işarettir; Linux sürücüsünün aynı yetenekleri sunduğunu kanıtlamaz. Normal bir Wi-Fi erişim noktası açmak da tek başına Miracast alıcısı oluşturmaz.
@@ -25,7 +25,7 @@ Windows'ta çalışmış olması donanım için olumlu işarettir; Linux sürüc
 5. Kullanıcı yayını durdurabilir. Kopma veya hata sonrasında uygulama yeniden bağlantı bekleyebilir.
 6. Uyumluluk doğrulandığında tablet sesi tahtanın seçili ses çıkışından oynatılır.
 
-İlk görüntü prototipi sessiz olabilir; ilk kullanılabilir sürümde ses, test edilen Huawei cihazının desteklediği biçimlerle sınırlandırılır.
+İlk görüntü prototipi sessiz olabilir; ilk kullanılabilir sürümde ses, test edilen Android tabletin desteklediği biçimlerle sınırlandırılır.
 
 İlk sürüm dışında: birden fazla eşzamanlı yayın, tahtadan tablete dokunarak kontrol, ekran kaydı, internet üzerinden bağlantı, iOS/AirPlay, Google Cast alıcılığı ve korumalı içerik oynatımı. Kalemle görüntü üzerine çizim sonradan bağımsız bir tahta katmanı olarak değerlendirilebilir; tablete geri dokunma göndermek ayrı bir özelliktir.
 
@@ -33,7 +33,7 @@ Windows'ta çalışmış olması donanım için olumlu işarettir; Linux sürüc
 
 ```mermaid
 flowchart LR
-    T[Huawei tablet: kablosuz projeksiyon] -->|Miracast / Wi-Fi Direct| W[Tahtanın Wi-Fi kartı]
+    T[Android tablet: kablosuz projeksiyon] -->|Miracast / Wi-Fi Direct| W[Tahtanın Wi-Fi kartı]
     W --> N[Linux ağ bileşenleri]
     N <--> R[Rust: keşif ve oturum yönetimi]
     N --> M[GStreamer: medya alımı ve çözme]
@@ -79,9 +79,9 @@ Süreler bir geliştirici, erişilebilir gerçek cihazlar ve desteklenen donanı
 
 | Aşama | Tahmini süre | Somut çıktı ve bitiş koşulu |
 |---|---|---|
-| 0 — Donanım/protokol doğrulama | 2–4 iş günü | Huawei modeli ve protokolü, Pardus oturumu, Wi-Fi P2P/WFD desteği; mümkünse referans alıcıyla bağlantı; devam/engel raporu |
+| 0 — Donanım/protokol doğrulama | 2–4 iş günü | Android tablet modeli ve protokolü, Pardus oturumu, Wi-Fi P2P/WFD desteği; mümkünse referans alıcıyla bağlantı; devam/engel raporu |
 | 1 — Rust teşhis ve ağ prototipi | 4–7 iş günü | Donanım raporu, kontrollü alıcı duyurusu, tablet listesinde görünme, P2P/IP bağlantısı, temiz kapanış |
-| 2 — İlk görüntü | 7–12 iş günü | Rust oturum görüşmesi ve GStreamer üzerinden gerçek Huawei ekranının alınması; kopma/yeniden bağlanma |
+| 2 — İlk görüntü | 7–12 iş günü | Rust oturum görüşmesi ve GStreamer üzerinden gerçek Android tablet ekranının alınması; kopma/yeniden bağlanma |
 | 3 — Kullanılabilir uygulama | 5–8 iş günü | Türkçe arayüz, tam ekran, bağlantı yönetimi, yön değişimi, uygun ses biçimiyle oynatma |
 | 4 — Pardus paketi ve pilot | 5–8 iş günü | `.deb`, kurulum/kaldırma, yetki sınırları, ders süresi testi, kullanım ve teşhis kılavuzu |
 
@@ -89,7 +89,7 @@ Toplam yaklaşık 23–39 iş günü, yani 5–8 çalışma haftasıdır. İlk g
 
 ### Faz 0 için toplanacak bilgiler
 
-- Huawei tam model adı ve Android/EMUI/HarmonyOS sürümü; kablosuz projeksiyon menüsünün adı.
+- Android tabletin tam model adı ve Android/EMUI/HarmonyOS sürümü; kablosuz projeksiyon menüsünün adı.
 - Tahtanın model/faz bilgisi; `/etc/os-release` ve çekirdek sürümü.
 - Wi-Fi kartı, sürücüsü, firmware'i ve anten durumu.
 - `iw list` içinde P2P yetenekleri ve geçerli eşzamanlı arayüz kombinasyonları.
@@ -126,7 +126,7 @@ Bunlar önceden verilmiş performans garantileri değil, hedef donanımda ölç�
 | Sistem | Kapanış/çökme sonrası arayüz, rota, DHCP ve geçici kuralların temizliği; mevcut ağ düzeninin geri gelmesi |
 | Kurulum | Temiz Pardus 25.2 kurulumunda paket bağımlılıklarının doğru çözülmesi ve kaldırmanın doğrulanması |
 
-Protokol ayrıştırıcıları için bozuk/kesik mesaj, sınır boyut, zaman aşımı ve durum geçişi testleri yazılacak. Gerçek cihaz testleri birincil Huawei tablette yapılacak; genelleştirilmiş destek iddiasından önce ek modellerle uyumluluk tablosu çıkarılacak. Derleme, biçimlendirme ve statik kontroller CI içinde çalıştırılacak; donanım testleri ayrıca yürütülecek.
+Protokol ayrıştırıcıları için bozuk/kesik mesaj, sınır boyut, zaman aşımı ve durum geçişi testleri yazılacak. Gerçek cihaz testleri birincil Android tablette yapılacak; genelleştirilmiş destek iddiasından önce ek modellerle uyumluluk tablosu çıkarılacak. Derleme, biçimlendirme ve statik kontroller CI içinde çalıştırılacak; donanım testleri ayrıca yürütülecek.
 
 ## Güvenlik ve işletim
 
@@ -140,10 +140,10 @@ Protokol ayrıştırıcıları için bozuk/kesik mesaj, sınır boyut, zaman aş
 
 | Risk | Yaklaşım |
 |---|---|
-| Huawei modelinde Miracast bulunmaması | Faz 0'da doğrula; gerekirse tablet uygulamasıyla MediaProjection + WebRTC seçeneğini ayrı planla. Android platform entegrasyonu gerekebileceği açıkça belirtilir. |
+| Android tablette Miracast bulunmaması | Faz 0'da doğrula; gerekirse tablet uygulamasıyla MediaProjection + WebRTC seçeneğini ayrı planla. Android platform entegrasyonu gerekebileceği açıkça belirtilir. |
 | Linux Wi-Fi sürücüsünde P2P/WFD eksikliği | Doğrulanmış uyumlu adaptör seç; yalnızca Wi-Fi bağlantısı sunan adaptörü yeterli sayma. |
 | Mevcut internet bağlantısıyla çakışma | Eşzamanlı arayüz desteğini ölç; Ethernet veya ayrı adaptör seçeneğini değerlendir. |
-| Üreticiye özgü protokol davranışı | Gerçek Huawei ile erken test, açık uyumluluk tablosu, kontrollü yeniden deneme. |
+| Üreticiye özgü protokol davranışı | Gerçek Android tablet ile erken test, açık uyumluluk tablosu, kontrollü yeniden deneme. |
 | CPU veya video çözücü yetersizliği | Donanımsal çözmeyi doğrula; 720p ve ölçülmüş tamponlama ile başla. |
 | Hedef GTK/GStreamer paketlerinin uyumsuzluğu | Bağımlılıkları Pardus 25.2 üzerinde seç ve sürümleri sabitle. |
 | Eski örneklerden kod alma/lisans uyumsuzluğu | Referans incelemeyi kod aktarımından ayır; yeniden kullanım öncesi dosya lisanslarını kontrol et. |
@@ -164,4 +164,4 @@ docs/            # Kullanım, kurulum, uyumluluk ve ölçüm sonuçları
 tests/           # Protokol ve bütünleşme senaryoları
 ```
 
-Rust çalışma alanı, ortak rapor modeli, teşhis aracı ve bir bağlantı prototipi hazırdır. Prototip seçilen Wi-Fi kartını ayrı Linux ağ ad alanında yönetir, WFD duyurusu yapar, PBC eşleşmesi ve DHCP ile grup bağlantısı kurmayı hedefler. Rust RTSP görüşmesi ve RTP paket sayımı loopback kaynakla test edilmiştir. [Teşhis kılavuzu](docs/TESHIS.md) ve [alıcı denemesi](docs/ALICI.md) hedef tahtada kullanılacaktır. Gerçek Huawei ve Pardus Wi-Fi donanımı doğrulanmadan donanım kabulü tamamlanmış sayılmaz. GStreamer görüntü/ses oynatıcı modülü ayrıca tamamlandı. H.264/AAC ve WFD LPCM sentetik RTP yayınları Linux GStreamer üzerinde çözüldü. [Medya kılavuzu](docs/MEDYA.md). GTK4 Türkçe dokunmatik arayüzü de tamamlandı. Kontrollü testte grafik bağlantı onayı ve gömülü medya gösterimi çalıştı. [Arayüz kılavuzu](docs/ARAYUZ.md). Yansı adıyla açık renkli arayüz, geometrik bozkurt logosu ve Debian kurulum paketi hazırlandı. [Görsel kimlik](docs/TASARIM.md) ve [kurulum kılavuzu](packaging/README.md). Gerçek cihaz pilotu sonraki aşamadır.
+Rust çalışma alanı, ortak rapor modeli, teşhis aracı ve bir bağlantı prototipi hazırdır. Prototip seçilen Wi-Fi kartını ayrı Linux ağ ad alanında yönetir, WFD duyurusu yapar, PBC eşleşmesi ve DHCP ile grup bağlantısı kurmayı hedefler. Rust RTSP görüşmesi ve RTP paket sayımı loopback kaynakla test edilmiştir. [Teşhis kılavuzu](docs/TESHIS.md) ve [alıcı denemesi](docs/ALICI.md) hedef tahtada kullanılacaktır. Gerçek Android tablet ve Pardus Wi-Fi donanımı doğrulanmadan donanım kabulü tamamlanmış sayılmaz. GStreamer görüntü/ses oynatıcı modülü ayrıca tamamlandı. H.264/AAC ve WFD LPCM sentetik RTP yayınları Linux GStreamer üzerinde çözüldü. [Medya kılavuzu](docs/MEDYA.md). GTK4 Türkçe dokunmatik arayüzü de tamamlandı. Kontrollü testte grafik bağlantı onayı ve gömülü medya gösterimi çalıştı. [Arayüz kılavuzu](docs/ARAYUZ.md). Yansı adıyla açık renkli arayüz, geometrik bozkurt logosu ve Debian kurulum paketi hazırlandı. [Görsel kimlik](docs/TASARIM.md) ve [kurulum kılavuzu](packaging/README.md). Gerçek cihaz pilotu sonraki aşamadır.

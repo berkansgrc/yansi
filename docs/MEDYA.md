@@ -27,10 +27,10 @@ yansi-player \
   --interface wlan1 --name Yansi-Tahta-5A
 ```
 
-4. Huawei Kablosuz Projeksiyon menüsünde tahtayı seçin ve terminalde gelen bağlantı isteği için `e` yazarak onaylayın.
+4. Android tabletin kablosuz ekran menüsünde tahtayı seçin ve terminalde gelen bağlantı isteği için `e` yazarak onaylayın.
 5. RTSP PLAY sonrasında GStreamer görüntüyü ayrı pencereye, sesi mevcut masaüstü ses çıkışına verir. Tablet ses düzeyini ve tahtanın çıkış aygıtını kontrol edin. Çıkmak için Ctrl+C kullanın.
 
-Öntanımlı jitter tamponu 60 ms. Kablosuz ağda takılma görülürse oynatıcıya örneğin `--latency-ms 100` ekleyin. Aynı değer TS demux gecikmesine de uygulanır. Bu ayar uçtan uca gecikme garantisi değildir; gerçek Huawei, ağ ve donanım üzerinde ölçülecektir.
+Öntanımlı jitter tamponu 60 ms. Kablosuz ağda takılma görülürse oynatıcıya örneğin `--latency-ms 100` ekleyin. Aynı değer TS demux gecikmesine de uygulanır. Bu ayar uçtan uca gecikme garantisi değildir; gerçek Android tablet, ağ ve donanım üzerinde ölçülecektir.
 
 Ekran oturumu ve ses sunucusu normal kullanıcıya ait kalır. Yalnızca ağ alıcısı sudo ile çalışır. Grafiği root olarak başlatmaya çalışırsanız oynatıcı reddeder. `--headless` yalnızca test için gerçek ekran/ses çıkışı yerine fakesink kullanır.
 
@@ -40,7 +40,7 @@ Ekran oturumu ve ses sunucusu normal kullanıcıya ait kalır. Yalnızca ağ al�
 
 ```mermaid
 flowchart LR
-  T[Huawei RTP/MPEG-TS] --> R[Rust Wi-Fi Direct alıcısı]
+  T[Android tablet RTP/MPEG-TS] --> R[Rust Wi-Fi Direct alıcısı]
   R -->|Unix datagram| A[Rust GStreamer appsrc]
   A --> J[RTP jitter tamponu]
   J --> D[MPEG-TS depay ve LPCM uyarlaması]
@@ -94,6 +94,6 @@ WFD LPCM testinde üretilen HDMV LPCM taşıyıcısı WFD biçimine çevrilir; g
 
 ## Sınırlar
 
-WFD R1 UDP/MPEG-TS, H.264, stereo AAC-LC ve stereo 48 kHz/16-bit LPCM desteklenir. HDCP, AC3, RTCP, otomatik yeniden bağlantı, tam ekran kontrol arayüzü ve diğer formatlar bu sürüm kapsamı dışındadır. Donanımsal H.264 çözme, uçtan uca gecikme, fiziksel hoparlör ve gerçek Huawei/Pardus bağlantısı saha testi gerektirir.
+WFD R1 UDP/MPEG-TS, H.264, stereo AAC-LC ve stereo 48 kHz/16-bit LPCM desteklenir. HDCP, AC3, RTCP, otomatik yeniden bağlantı, tam ekran kontrol arayüzü ve diğer formatlar bu sürüm kapsamı dışındadır. Donanımsal H.264 çözme, uçtan uca gecikme, fiziksel hoparlör ve gerçek Android tablet/Pardus bağlantısı saha testi gerektirir.
 
 Teknik kaynaklar: [GStreamer AppSrc Rust API](https://gstreamer.freedesktop.org/documentation/rust/stable/latest/docs/gstreamer_app/struct.AppSrc.html), [RTP jitterbuffer](https://origin.gstreamer.freedesktop.org/documentation/rtpmanager/rtpjitterbuffer.html), [MPEG-TS demux](https://gstreamer.freedesktop.org/documentation/mpegtsdemux/tsdemux.html), [LPCM decoder](https://gstreamer.freedesktop.org/documentation/dvdlpcmdec/index.html), [WFD teknik şartnamesi](https://raw.githubusercontent.com/wiki/albfan/miraclecast/files/Wi-Fi_Display_Technical_Specification_v2.1_0.pdf).

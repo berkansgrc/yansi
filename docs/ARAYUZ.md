@@ -6,17 +6,19 @@ Arayüz; Wi-Fi kartı ve tahta adı seçimi, alıcıyı başlatma, bağlantı is
 
 ## Pardus 23 ve 25 üzerinde kullanma
 
-Linux x86_64 için `yansi_0.3.0-3_amd64.deb` dosyasını tahtaya kopyalayın ve bulunduğu dizinde çalıştırın:
+Miracast destekli bir Android tablet kullanın. Menü adı cihazınıza göre değişebilir.
+
+Linux x86_64 için `yansi_0.3.1-1_amd64.deb` dosyasını tahtaya kopyalayın ve bulunduğu dizinde çalıştırın:
 
 ```bash
-sudo apt install ./yansi_0.3.0-3_amd64.deb
+sudo apt install ./yansi_0.3.1-1_amd64.deb
 ```
 
 Tahtanın etkin masaüstü oturumunda grafik Polkit yetkilendirme aracısı çalışmalıdır. Grafik uygulamayı normal kullanıcıyla açın. Kurulum sonrası Rust derleyicisi gerekmez.
 
 1. Uygulama menüsünden **Yansı**'yı açın.
 2. Wi-Fi adaptörü için varsayılan **Otomatik** seçimini kullanın. **Yansıtmayı başlat** düğmesine dokunun ve yönetici kimlik doğrulamasını tamamlayın. Yansı boş fiziksel Wi-Fi kartlarını, P2P-client/P2P-GO desteğini, kablosuz engelleme durumunu ve mevcut bağlantıları denetler. Uygun kartı geçici olarak hazırlar. Hata durumunda nedeni ekranda verir.
-3. Ekranda **Bağlantı bekleniyor** görülünce Huawei tabletin Kablosuz Projeksiyon menüsünden `Yansi-Tahta` adını seçin. İsteği 20 saniye içinde **Kabul et** düğmesiyle onaylayın.
+3. Ekranda **Bağlantı bekleniyor** görülünce Android tabletin kablosuz ekran menüsünden `Yansi-Tahta` adını seçin. İsteği 20 saniye içinde **Kabul et** düğmesiyle onaylayın.
 4. Görüntü ve ses arayüz içinde oynatılır. **Tam ekran** ayar panelini gizler; Escape ile geri dönebilirsiniz. **Sesi kapat/aç** uygulama sesini yönetir.
 5. **Yayını durdur** veya uygulamayı kapatmak kablosuz oturumu sonlandırır. Yansı geçici olarak ayırdığı kartın önceki yönetim ve bağlantı ayarını geri yüklemeyi dener. Fiziksel kartta okul ağı bağlantısı varsa otomatik seçim onu atlar; gerekli durumlarda boş uyumlu bir adaptör takın.
 
@@ -46,6 +48,6 @@ Gerçek Linux x86_64 GTK4 4.8 ve GStreamer 1.22 ortamında arayüz, yerel kontro
 
 ![GTK içinde sentetik RTP test görüntüsü](arayuz-yayin-test.png)
 
-Gerçek Huawei modelinde ve Pardus Wi-Fi sürücüsünde uçtan uca saha testi hâlâ gereklidir. Arayüz mevcut prototipin tek oturum kısıtını korur; yayın bittikten sonra yeniden başlatılabilir. Yansı .deb paketinde uygulama ve alıcı sabit bir konuma kurulur; Polkit eylemi yönetici kimlik doğrulaması ister.
+Gerçek Android tablette ve Pardus Wi-Fi sürücüsünde uçtan uca saha testi hâlâ gereklidir. Arayüz mevcut prototipin tek oturum kısıtını korur; yayın bittikten sonra yeniden başlatılabilir. Yansı .deb paketinde uygulama ve alıcı sabit bir konuma kurulur; Polkit eylemi yönetici kimlik doğrulaması ister.
 
 Teknik kaynaklar: [GTK4 Rust bağları](https://github.com/gtk-rs/gtk4-rs), [GStreamer Rust bağları](https://gstreamer.freedesktop.org/bindings/rust.html).
