@@ -1,6 +1,4 @@
-mod collect;
-mod command;
-mod parse;
+use pardus_cast_doctor::{collect, command};
 
 use collect::{collect, write_report, SystemHost};
 use command::SystemRunner;

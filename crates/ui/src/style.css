@@ -43,3 +43,4 @@ button.danger:disabled { color: #90949b; background: #eceef0; border-color: #e6e
 .request { background: #ffffff; border: 1px solid #f0d6ba; border-radius: 20px; padding: 16px; box-shadow: 0 4px 16px alpha(#56402b, 0.08); }
 .request-title { font-size: 17px; font-weight: 700; color: #8a4d21; }
 .footer { padding-top: 3px; color: #6b7078; font-size: 13px; }
+.diagnostic-results { color: #25323a; font-size: 16px; }

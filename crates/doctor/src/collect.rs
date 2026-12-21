@@ -46,7 +46,7 @@ pub fn collect(host: &impl Host, platform: &str, arch: &str) -> Report {
         return Report::new(platform, arch, vec![Check::new(
             "platform", "Linux hedef sistemi", true, Status::Fail,
             "Bu bilgisayar Linux değil. Linux komutları çalıştırılmadı; tahta uyumluluğu ölçülmedi.",
-            "Aracı Pardus 25.2 yüklü tahtada normal masaüstü kullanıcısıyla çalıştırın.",
+            "Aracı Pardus 23 veya 25 yüklü tahtada normal masaüstü kullanıcısıyla çalıştırın.",
         )]);
     }
     let mut checks = vec![Check::new(
@@ -58,6 +58,19 @@ pub fn collect(host: &impl Host, platform: &str, arch: &str) -> Report {
         "",
     )];
     distro(host, &mut checks);
+    checks.push(Check::new(
+        "architecture",
+        "İşlemci mimarisi",
+        true,
+        if arch == "x86_64" {
+            Status::Pass
+        } else {
+            Status::Fail
+        },
+        arch,
+        "Yansı kurulum paketi 64 bit Intel veya AMD işlemci gerektirir.",
+    ));
+    crate::repair::packages(host, &mut checks);
     checks.push(Check::new(
         "kernel",
         "Çekirdek sürümü",
@@ -95,7 +108,7 @@ fn distro(host: &impl Host, checks: &mut Vec<Check>) {
     let Some(text) = text else {
         checks.push(Check::new(
             "distribution",
-            "Pardus 25.2 hedefi",
+            "Pardus 23 veya 25 hedefi",
             true,
             Status::Unknown,
             "os-release okunamadı.",
@@ -105,15 +118,15 @@ fn distro(host: &impl Host, checks: &mut Vec<Check>) {
     };
     let id = os_field(&text, "ID").unwrap_or_default();
     let version = os_field(&text, "VERSION_ID").unwrap_or_default();
-    let status = if id == "pardus" && version == "25.2" {
+    let status = if id == "pardus" && matches!(version.split('.').next(), Some("23" | "25")) {
         Status::Pass
     } else {
         Status::Warning
     };
     checks.push(Check::new(
-        "distribution", "Pardus 25.2 hedefi", true, status,
+        "distribution", "Pardus 23 veya 25 hedefi", true, status,
         format!("Dağıtım kimliği: {}; sürüm: {}.", if id.is_empty() { "bilinmiyor" } else { &id }, if version.is_empty() { "bilinmiyor" } else { &version }),
-        if status == Status::Pass { "" } else { "Bu sürüm hedef Pardus 25.2 olarak doğrulanmadı. ETAP/dağıtım varyantını ve paket uyumunu ayrıca kontrol edin." },
+        if status == Status::Pass { "" } else { "Bu sürüm hedef Pardus 23 veya 25 olarak doğrulanmadı. ETAP/dağıtım varyantını ve paket uyumunu ayrıca kontrol edin." },
     ));
 }
 
@@ -185,10 +198,53 @@ fn wifi(host: &impl Host, checks: &mut Vec<Check>) {
             "Aynı adaptörde P2P-client ve P2P-GO aranır. WFD, gerçek bağlantı ve internetle eşzamanlı çalışma ayrıca test edilmelidir.",
         ));
     }
-    rfkill(host, checks, &p2p_names);
+    let enabled = rfkill(host, checks, &p2p_names);
+    if !p2p_names.is_empty() {
+        let devices = host.run(
+            "nmcli",
+            &["-t", "-f", "DEVICE,TYPE,STATE", "device", "status"],
+        );
+        let mut busy = false;
+        let mut idle = false;
+        if devices.success() {
+            for line in devices.stdout.lines() {
+                let mut fields = line.split(':');
+                let Some(name) = fields.next() else { continue };
+                if fields.next() != Some("wifi")
+                    || name.is_empty()
+                    || !name
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b"_-.".contains(&b))
+                {
+                    continue;
+                }
+                let Some(phy) = host.link_name(&format!("/sys/class/net/{name}/phy80211")) else {
+                    continue;
+                };
+                if !enabled.contains(&phy) {
+                    continue;
+                }
+                match fields.next() {
+                    Some("disconnected") => idle = true,
+                    Some("unmanaged") => {
+                        let link = host.run("iw", &["dev", name, "link"]);
+                        idle |= link.success() && link.stdout.trim() == "Not connected.";
+                    }
+                    Some("connected" | "connecting" | "connected (externally)") => busy = true,
+                    _ => (),
+                }
+            }
+        }
+        checks.push(Check::new("wifi_idle","Boş Wi-Fi Direct kartı",true,
+            if idle {Status::Pass} else if busy {Status::Fail}else{Status::Unknown},
+            if idle {"Bağlı görünmeyen bir kart bulundu. Alıcı başlamadan önce kart yeniden kontrol edilir."}
+            else if busy {"Uygun kart ağ bağlantısında kullanılıyor. Bağlantı korunuyor."}
+            else {"Boş bir kart doğrulanamadı."},
+            "Okul ağına bağlı kartı ayırmadan ikinci bir Wi-Fi Direct adaptörü kullanabilirsiniz."));
+    }
 }
 
-fn rfkill(host: &impl Host, checks: &mut Vec<Check>, capable_names: &[String]) {
+fn rfkill(host: &impl Host, checks: &mut Vec<Check>, capable_names: &[String]) -> Vec<String> {
     let rfkill = host.run(
         "rfkill",
         &["--noheadings", "--raw", "--output", "TYPE,DEVICE,SOFT,HARD"],
@@ -210,28 +266,75 @@ fn rfkill(host: &impl Host, checks: &mut Vec<Check>, capable_names: &[String]) {
         .any(|r| r[2] == "unblocked" && r[3] == "unblocked")
     {
         Status::Pass
-    } else if rows.iter().all(|r| r[2] == "blocked" || r[3] == "blocked") {
+    } else if capable_names
+        .iter()
+        .all(|name| rows.iter().any(|r| r[1] == name))
+        && rows.iter().all(|r| r[2] == "blocked" || r[3] == "blocked")
+    {
         Status::Fail
     } else {
         Status::Unknown
     };
-    checks.push(Check::new("rfkill", "P2P kartının kablosuz engelleme durumu", true, status,
-        match status { Status::Pass => "P2P modları bildiren en az bir radyo engellenmemiş.", Status::Fail => "P2P destekli eşleşen radyoların tamamı yazılımsal veya donanımsal olarak engelli.", _ => "P2P kartıyla eşleşen WLAN engelleme bilgisi okunamadı veya çıktı tanınmadı." },
-        "P2P için seçilecek Wi-Fi kartının engellenmemiş olduğunu doğrulayın; araç engellemeyi değiştirmez."));
+    if status == Status::Fail
+        && rows
+            .iter()
+            .any(|r| r[2] == "blocked" && r[3] == "unblocked")
+        && crate::repair::wifi_off(host)
+    {
+        checks.push(Check::new(
+            "wifi_disabled",
+            "Kablosuz ayarı",
+            true,
+            Status::Fail,
+            "Wi-Fi yazılımla kapatılmış. Açmak için otomatik onarımı kullanabilirsiniz.",
+            "Wi-Fi ayarını açın. Kayıtlı ağlar otomatik bağlanabilir.",
+        ));
+    }
+    let hard = status == Status::Fail && rows.iter().all(|r| r[3] == "blocked");
+    checks.push(Check::new(
+        "rfkill",
+        "P2P kartının kablosuz engelleme durumu",
+        true,
+        status,
+        match status {
+            Status::Pass => "P2P modları bildiren en az bir radyo engellenmemiş.",
+            Status::Fail if hard => {
+                "Fiziksel kablosuz anahtarı kapalı. Tahtanın Wi-Fi anahtarını kontrol edin."
+            }
+            Status::Fail => {
+                "P2P destekli eşleşen radyoların tamamı yazılımsal veya donanımsal olarak engelli."
+            }
+            _ => "P2P kartıyla eşleşen WLAN engelleme bilgisi okunamadı veya çıktı tanınmadı.",
+        },
+        "Kartın donanım anahtarını ve sistemin Wi-Fi ayarını kontrol edin.",
+    ));
+    rows.into_iter()
+        .filter(|r| rfkill.success() && r[2] == "unblocked" && r[3] == "unblocked")
+        .map(|r| r[1].to_owned())
+        .collect()
 }
 
 fn network_manager(host: &impl Host, checks: &mut Vec<Check>) {
     let output = host.run("nmcli", &["--terse", "--fields", "RUNNING", "general"]);
     let status = if output.success() && output.stdout.trim() == "running" {
         Status::Pass
-    } else if output.success() && output.stdout.trim() == "not running" {
+    } else if crate::repair::inactive(host) {
         Status::Fail
     } else {
         Status::Unknown
     };
-    checks.push(Check::new("network_manager", "NetworkManager erişimi", true, status,
-        match status { Status::Pass => "NetworkManager çalışıyor; P2P arayüz yönetimi henüz test edilmedi.", Status::Fail => "NetworkManager çalışmıyor; planlanan mevcut servis entegrasyonu hazır değil.", _ => output.reason() },
-        "NetworkManager ile wpa_supplicant'ın aynı kartı çakışmadan yönetmesi doğrulanmalı; hiçbir servis durdurulmadı."));
+    checks.push(Check::new(
+        "network_manager",
+        "NetworkManager erişimi",
+        true,
+        status,
+        match status {
+            Status::Pass => "NetworkManager çalışıyor; P2P arayüz yönetimi henüz test edilmedi.",
+            Status::Fail => "NetworkManager durmuş. Otomatik onarım hizmeti başlatabilir.",
+            _ => output.reason(),
+        },
+        "Sistem ayarlarından ağ yönetimi hizmetini kontrol edin.",
+    ));
 }
 
 fn supplicant(host: &impl Host, checks: &mut Vec<Check>) {
@@ -315,12 +418,28 @@ fn media(host: &impl Host, checks: &mut Vec<Check>) {
         ("rtpmp2tdepay", "RTP / MPEG-TS alımı"),
         ("tsdemux", "MPEG-TS ayrıştırıcı"),
         ("h264parse", "H.264 ayrıştırıcı"),
-        ("autovideosink", "Video çıkış eklentisi"),
+        ("appsink", "Gömülü video çıkışı"),
+        ("rtpjitterbuffer", "RTP gecikme tamponu"),
+        ("aacparse", "AAC ses ayrıştırıcı"),
+        ("dvdlpcmdec", "LPCM ses çözücü"),
+        ("decodebin", "Otomatik çözücü seçimi"),
+        ("videoconvert", "Video dönüştürücü"),
+        ("audioconvert", "Ses dönüştürücü"),
+        ("audioresample", "Ses örnekleme"),
+        ("volume", "Ses düzeyi"),
     ] {
         let status = plugin(host, element);
-        checks.push(Check::new(&format!("gst_{element}"), title, true, status,
-            format!("{element}: {}. Eklenti varlığı gerçek oynatmayı doğrulamaz.", status.label()),
-            "Eksik eklentileri Pardus depolarından kontrol edin; gerçek medya akışı prototipte test edilecek."));
+        checks.push(Check::new(
+            &format!("gst_{element}"),
+            title,
+            true,
+            status,
+            format!(
+                "{element}: {}. Eklenti varlığı gerçek oynatmayı doğrulamaz.",
+                status.label()
+            ),
+            "Eksik GStreamer paketlerini kurun. Paket kuruluysa Yansı’yı yeniden açın.",
+        ));
     }
     let decoders = [
         "avdec_h264",
@@ -346,7 +465,7 @@ fn media(host: &impl Host, checks: &mut Vec<Check>) {
     checks.push(Check::new(
         "gst_audio_sink",
         "Ses çıkış eklentisi",
-        false,
+        true,
         audio,
         format!(
             "autoaudiosink: {}. Ses codec görüşmesi ve duyulabilir çıkış ayrıca test edilmeli.",
@@ -482,8 +601,8 @@ mod tests {
         fn env(&self, _: &str) -> Option<String> {
             None
         }
-        fn link_name(&self, _: &str) -> Option<String> {
-            None
+        fn link_name(&self, path: &str) -> Option<String> {
+            self.files.get(path).cloned()
         }
     }
 
@@ -516,6 +635,14 @@ mod tests {
             State::Success,
             "running\n",
         );
+        host.files
+            .insert("/sys/class/net/wlan0/phy80211".into(), "phy0".into());
+        host.set(
+            "nmcli",
+            &["-t", "-f", "DEVICE,TYPE,STATE", "device", "status"],
+            State::Success,
+            "wlan0:wifi:disconnected",
+        );
         for (property, value) in [
             ("Capabilities", "as 2 \"ap\" \"p2p\"\n"),
             ("WFDIEs", "ay 0\n"),
@@ -546,7 +673,16 @@ mod tests {
             "rtpmp2tdepay",
             "tsdemux",
             "h264parse",
-            "autovideosink",
+            "autoaudiosink",
+            "appsink",
+            "rtpjitterbuffer",
+            "aacparse",
+            "dvdlpcmdec",
+            "decodebin",
+            "videoconvert",
+            "audioconvert",
+            "audioresample",
+            "volume",
             "avdec_h264",
         ] {
             host.set(
@@ -694,5 +830,80 @@ mod tests {
                 .status,
             Status::Pass
         );
+    }
+
+    #[test]
+    fn pardus_23_busy_radio_is_not_repaired() {
+        let mut h = healthy_host();
+        h.files.insert(
+            "/etc/os-release".into(),
+            "ID=pardus\nVERSION_ID=23.5".into(),
+        );
+        h.set(
+            "nmcli",
+            &["-t", "-f", "DEVICE,TYPE,STATE", "device", "status"],
+            State::Success,
+            "wlan0:wifi:connected",
+        );
+        let report = collect(&h, "linux", "x86_64");
+        assert!(report
+            .checks
+            .iter()
+            .any(|c| c.id == "distribution" && c.status == Status::Pass));
+        assert!(report
+            .checks
+            .iter()
+            .any(|c| c.id == "wifi_idle" && c.status == Status::Fail));
+        assert!(crate::repair::Plan::from_report(&report).steps().is_empty());
+    }
+
+    #[test]
+    fn idle_but_blocked_radio_does_not_mask_busy_radio() {
+        let mut h = healthy_host();
+        let radio = include_str!("../tests/fixtures/iw-supported.txt");
+        h.set(
+            "iw",
+            &["list"],
+            State::Success,
+            &format!("{radio}\n{}", radio.replace("phy0", "phy1")),
+        );
+        h.set(
+            "rfkill",
+            &["--noheadings", "--raw", "--output", "TYPE,DEVICE,SOFT,HARD"],
+            State::Success,
+            "wlan phy0 blocked blocked\nwlan phy1 unblocked unblocked",
+        );
+        h.files
+            .insert("/sys/class/net/wlan1/phy80211".into(), "phy1".into());
+        h.set(
+            "nmcli",
+            &["-t", "-f", "DEVICE,TYPE,STATE", "device", "status"],
+            State::Success,
+            "wlan0:wifi:disconnected\nwlan1:wifi:connected",
+        );
+        let r = collect(&h, "linux", "x86_64");
+        assert!(r
+            .checks
+            .iter()
+            .any(|c| c.id == "wifi_idle" && c.status == Status::Fail));
+    }
+    #[test]
+    fn only_soft_block_with_disabled_wifi_is_repairable() {
+        let mut h = healthy_host();
+        h.set("nmcli", &["radio", "wifi"], State::Success, "disabled");
+        for (line, count) in [
+            ("wlan phy0 blocked blocked", 0),
+            ("wlan phy0 blocked unblocked", 1),
+            ("wlan phy0 unblocked unblocked", 0),
+        ] {
+            h.set(
+                "rfkill",
+                &["--noheadings", "--raw", "--output", "TYPE,DEVICE,SOFT,HARD"],
+                State::Success,
+                line,
+            );
+            let r = collect(&h, "linux", "x86_64");
+            assert_eq!(crate::repair::Plan::from_report(&r).steps().len(), count);
+        }
     }
 }

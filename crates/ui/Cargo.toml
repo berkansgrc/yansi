@@ -9,9 +9,10 @@ publish.workspace = true
 
 [features]
 default = []
-gtk-runtime = ["dep:gtk4", "dep:pardus-cast-media", "dep:libc", "pardus-cast-media/gst-runtime"]
+gtk-runtime = ["dep:pardus-cast-doctor", "dep:gtk4", "dep:pardus-cast-media", "dep:libc", "pardus-cast-media/gst-runtime"]
 
 [dependencies]
+pardus-cast-doctor = { path = "../doctor", optional = true }
 serde_json.workspace = true
 pardus-cast-core.workspace = true
 gtk4 = { version = "0.8", optional = true, features = ["v4_8"] }

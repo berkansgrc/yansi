@@ -74,11 +74,28 @@ impl Runner for SystemRunner {
             stdout: String::new(),
             stderr: String::new(),
         };
+        // Some emulators report an absent executable as a child exit, not ENOENT.
+        let absent = if program.contains('/') {
+            matches!(std::path::Path::new(program).try_exists(), Ok(false))
+        } else {
+            ["/usr/sbin", "/usr/bin", "/sbin", "/bin"]
+                .iter()
+                .all(|dir| {
+                    matches!(
+                        std::path::Path::new(dir).join(program).try_exists(),
+                        Ok(false)
+                    )
+                })
+        };
+        if absent {
+            return empty(State::Missing);
+        }
         // Never invoke a shell or request sudo. Locale is fixed for parsers.
         let mut child = match Command::new(program)
             .args(args)
             .env("LC_ALL", "C")
             .env("LANG", "C")
+            .env("PATH", "/usr/sbin:/usr/bin:/sbin:/bin")
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())

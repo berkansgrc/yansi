@@ -1,3 +1,4 @@
+mod diagnostics;
 mod session;
 mod update_button;
 use gtk::{gdk, gio, glib, prelude::*};
@@ -78,6 +79,7 @@ struct Widgets {
     picture: gtk::Picture,
     footer: gtk::Label,
     update: gtk::Button,
+    diagnostics: gtk::Button,
 }
 
 fn label(text: &str, class: &str, x: f32) -> gtk::Label {
@@ -321,6 +323,9 @@ fn build_widgets(app: &gtk::Application, demo: bool) -> Widgets {
     let bottom = gtk::Box::new(gtk::Orientation::Horizontal, 10);
     footer.set_hexpand(true);
     bottom.append(&footer);
+    let diagnostics = button("Uyumluluk", None);
+    diagnostics.set_visible(!demo);
+    bottom.append(&diagnostics);
     let update = button("Güncellemeleri denetle", None);
     update.set_visible(!demo);
     bottom.append(&update);
@@ -351,6 +356,7 @@ fn build_widgets(app: &gtk::Application, demo: bool) -> Widgets {
         picture,
         footer,
         update,
+        diagnostics,
     }
 }
 
@@ -358,6 +364,7 @@ fn render(w: &Widgets, state: &State, demo: bool) {
     let active =
         state.session.is_some() || (demo && !matches!(state.phase, Phase::Idle | Phase::Error(_)));
     w.start.set_sensitive(!active);
+    w.diagnostics.set_visible(!active && !demo);
     w.update.set_sensitive(!active);
     w.update.set_visible(!demo && !active);
     w.adapter_combo.set_sensitive(!active && !demo);
@@ -513,6 +520,12 @@ fn activate(app: &gtk::Application, options: Rc<Options>) {
     }));
     if !options.demo {
         update_button::connect(&w.update);
+        let weak = Rc::downgrade(&w);
+        w.diagnostics.connect_clicked(move |_| {
+            if let Some(w) = weak.upgrade() {
+                diagnostics::open(&w.window);
+            }
+        });
     }
     refresh_adapters(&w, options.demo);
     render(&w, &state.borrow(), options.demo);

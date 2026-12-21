@@ -1,6 +1,17 @@
 # Tahtada uyumluluk teşhisi
 
-## Çalıştırma
+## Grafik arayüzden onarım
+
+**Uyumluluk** düğmesi yerel denetimi başlatır. **Otomatik onar** düğmesi yalnızca uygulanabilir bir işlem varsa gösterilir. Bu özellik Pardus 23 ve 25 amd64 içindir.
+
+- Eksikliği doğrulanan ağ, medya ve teşhis paketlerini sabit bir listeden seçer. APT üzerinden kurulum için yönetici onayı ve depolara erişim gerekebilir. APT’ye paket kaldırma izni verilmez. Yetkilendirme araçları eksikse önce sistem yöneticisi bunları tamamlamalıdır.
+- NetworkManager hizmeti durmuşsa başlatmayı dener. Çalışan hizmeti yeniden başlatmaz.
+- Wi-Fi Direct kartında yazılım engeli görülür ve NetworkManager kablosuz ayarın kapalı olduğunu doğrularsa sistem Wi-Fi ayarını açmayı dener. Kayıtlı ağlara otomatik bağlantı kurulabilir.
+- Fiziksel engel, eksik donanım, meşgul kart veya belirsiz sonuçlar için kullanıcıya öneri gösterir. Ağ profili silmez ve sürücü yüklemez.
+
+İşlemlerden sonra Yansı yeniden tarar. Birden fazla sorun varsa ilk onarım başka bir sorunu görünür hale getirebilir. Ses ve görüntüyü gerçek tabletle sınamak gerekir.
+
+## Salt okunur komut satırı
 
 Yansı kurulum paketini yükledikten sonra tahtanın normal masaüstü oturumunda çalıştırın:
 
@@ -17,7 +28,9 @@ Her komut için varsayılan zaman sınırı 3 saniyedir. Yavaş tahtada `--timeo
 
 | Kontrol | Salt okunur kaynak | Kararın sınırı |
 |---|---|---|
-| İşletim sistemi | `/etc/os-release`, gerekirse `/usr/lib/os-release` | Yalnızca `ID=pardus`, `VERSION_ID=25.2` hedef sürüm olarak geçer; diğer/ETAP kimlikleri inceleme ister |
+| İşletim sistemi | `/etc/os-release`, gerekirse `/usr/lib/os-release` | `ID=pardus` ve 23 veya 25 ana sürümü tanınır. Diğer kimlikler ayrıca incelenir |
+| Paketler | `dpkg-query` | Kurulu paket durumu dosya bütünlüğünü garanti etmez |
+| Boş kart | `nmcli`, sysfs, `iw` | Uygun ve engellenmemiş fiziksel kart ile arayüz eşleştirilir. Son kontrolü alıcı yapar |
 | Çekirdek | `/proc/sys/kernel/osrelease` | Sürücü kararlılığını göstermez |
 | Wi-Fi Direct | `iw list` | Aynı radyoda `P2P-client` ve `P2P-GO` aranır; adaptörler arasında özellik birleştirilmez |
 | Sürücü/donanım kimliği | `/sys/class/ieee80211/<phy>/device/` | Okunabildiği kadar raporlanır; firmware sürümü ve anten durumu bu ilk sürümde ölçülmez |

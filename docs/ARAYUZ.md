@@ -8,10 +8,10 @@ Arayüz; Wi-Fi kartı ve tahta adı seçimi, alıcıyı başlatma, bağlantı is
 
 Miracast destekli bir Android tablet kullanın. Menü adı cihazınıza göre değişebilir.
 
-Linux x86_64 için `yansi_0.3.2-1_amd64.deb` dosyasını tahtaya kopyalayın ve bulunduğu dizinde çalıştırın:
+Linux x86_64 için `yansi_0.3.3-1_amd64.deb` dosyasını tahtaya kopyalayın ve bulunduğu dizinde çalıştırın:
 
 ```bash
-sudo apt install ./yansi_0.3.2-1_amd64.deb
+sudo apt install ./yansi_0.3.3-1_amd64.deb
 ```
 
 Tahtanın etkin masaüstü oturumunda grafik Polkit yetkilendirme aracısı çalışmalıdır. Grafik uygulamayı normal kullanıcıyla açın. Kurulum sonrası Rust derleyicisi gerekmez.
@@ -51,6 +51,12 @@ Gerçek Linux x86_64 GTK4 4.8 ve GStreamer 1.22 ortamında arayüz, yerel kontro
 Gerçek Android tablette ve Pardus Wi-Fi sürücüsünde uçtan uca saha testi hâlâ gereklidir. Arayüz mevcut prototipin tek oturum kısıtını korur; yayın bittikten sonra yeniden başlatılabilir. Yansı .deb paketinde uygulama ve alıcı sabit bir konuma kurulur; Polkit eylemi yönetici kimlik doğrulaması ister.
 
 Teknik kaynaklar: [GTK4 Rust bağları](https://github.com/gtk-rs/gtk4-rs), [GStreamer Rust bağları](https://gstreamer.freedesktop.org/bindings/rust.html).
+
+## Uyumluluk ve otomatik onarım
+
+Alıcı kapalıyken ana ekranın sağ altındaki **Uyumluluk** düğmesine dokunun. Kontroller arka planda çalışır. Önce engelleri ve belirsiz sonuçları inceleyin. Önerilen işlemler varsa pencerenin üstünde gösterilir. **Otomatik onar** düğmesine dokunmak listelenen değişiklikleri onaylar. Yönetici doğrulaması istenebilir. Onarım sonrasında Yansı kontrolleri tekrarlar. Fiziksel anahtarı açtıktan veya yeni kart taktıktan sonra **Yeniden tara** düğmesini kullanabilirsiniz.
+
+İşlemler sistem genelinde etkili olabilir. Wi-Fi açıldığında veya NetworkManager başlatıldığında kayıtlı ağlara otomatik bağlantı kurulabilir. Yansı etkin bağlantıyı ayırma komutu vermez. [Denetim kapsamı](TESHIS.md)
 
 ## Otomatik güncellemeler
 

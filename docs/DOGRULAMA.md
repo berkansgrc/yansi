@@ -89,3 +89,9 @@ Ayrı Pardus 23.5 ve 25.2 amd64 konteynerlerinde aynı dosyayla kurulum (`apt-ge
 ```sh
 cargo test --locked -p pardus-cast-ui live_download -- --ignored --nocapture
 ```
+
+## Yansı 0.3.3-1 — Uyumluluk ve onarım
+
+- Linux amd64 emülasyonunda 43 varsayılan test geçti. GTK özellikleriyle Clippy ve biçim denetimi başarılı. Boş ama engelli kart, meşgul kart, fiziksel engel, yazılım engeli, yönetici reddi, bilinmeyen durum ve izinli paket listesi sınandı.
+- Pardus 23.5 ve 25.2 amd64 konteynerlerinde 0.3.2-1 üzerinden yükseltme ve paket bütünlüğü doğrulandı. Üç isteğe bağlı paketin eksikliği saptandı. Onarımın APT komutu konteynerlerde doğrudan çalıştırıldı. Yeniden taramada üç uyarı da kalktı.
+- Pardus 23.5 sanal ekranında Uyumluluk penceresi ve önerilen paket listesi görüntülendi. Fiziksel Wi-Fi donanımı, yönetici onay penceresi ve gerçek ağ hizmeti üzerinde onarım doğrulanmadı.

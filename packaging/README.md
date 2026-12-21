@@ -4,10 +4,10 @@
 
 Pardus 23 ve 25 için aynı amd64 dosyasını kullanın. Dosyayı çift tıklayıp Pardus Paket Kurucu’da **Yükle** düğmesine basın. APT, kurulu paketlerden veya etkin depolardan GLib 2.74 ve üzerini seçer. Pardus 23’te `libglib2.0-0`, Pardus 25’te `libglib2.0-0t64` kullanılır. Eksik paketler için internet bağlantısı gerekir. Bağımlılık hatası sürerse paket listelerini yenileyin ve sistem sürümüne uygun depoların etkin olduğunu kontrol edin.
 
-[Sürüm sayfasındaki](https://github.com/berkansgrc/yansi/releases/tag/v0.3.2) `yansi_0.3.2-1_amd64.deb` dosyasını x86_64 mimarili tahtaya kopyalayın. Terminali tercih ederseniz dosyanın bulunduğu dizinden çalıştırın:
+[Sürüm sayfasındaki](https://github.com/berkansgrc/yansi/releases/tag/v0.3.3) `yansi_0.3.3-1_amd64.deb` dosyasını x86_64 mimarili tahtaya kopyalayın. Terminali tercih ederseniz dosyanın bulunduğu dizinden çalıştırın:
 
 ```bash
-sudo apt install ./yansi_0.3.2-1_amd64.deb
+sudo apt install ./yansi_0.3.3-1_amd64.deb
 ```
 
 Uygulama menüsünden **Yansı** uygulamasını açın veya normal masaüstü kullanıcısı olarak `yansi` komutunu çalıştırın. Donanımı kontrol etmek için `yansi-doctor`, ağ bağlantısı açmadan arayüzü denemek için `yansi --demo` komutunu kullanın. Kurulum paket yöneticisi aracılığıyla GTK, GStreamer, yazı tipi ve kablosuz ağ bağımlılıklarını kurar. Minimal Pardus kurulumunda NetworkManager’ın kurulum betiğinin ihtiyaç duyduğu Perl de bağımlılıklara eklenmiştir. Rust derleyicisi gerekmez.

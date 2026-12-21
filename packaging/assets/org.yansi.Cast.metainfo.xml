@@ -33,6 +33,12 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.3.3" date="2026-12-21" type="development">
+      <description>
+        <p>Compatibility checks and user-approved repairs for missing packages and network settings.</p>
+        <p xml:lang="tr">Uyumluluk denetimi, eksik paketler ve ağ ayarları için kullanıcı onaylı onarım.</p>
+      </description>
+    </release>
     <release version="0.3.2" date="2026-12-21" type="development">
       <description>
         <p>Automatic update checks and downloads with administrator-approved installation.</p>

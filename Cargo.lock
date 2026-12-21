@@ -656,7 +656,7 @@ dependencies = [
 
 [[package]]
 name = "pardus-cast-core"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -664,7 +664,7 @@ dependencies = [
 
 [[package]]
 name = "pardus-cast-doctor"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "pardus-cast-core",
  "serde_json",
@@ -672,7 +672,7 @@ dependencies = [
 
 [[package]]
 name = "pardus-cast-media"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "gstreamer",
  "gstreamer-app",
@@ -682,11 +682,11 @@ dependencies = [
 
 [[package]]
 name = "pardus-cast-miracast"
-version = "0.3.2"
+version = "0.3.3"
 
 [[package]]
 name = "pardus-cast-receiver"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "libc",
  "pardus-cast-core",
@@ -697,11 +697,12 @@ dependencies = [
 
 [[package]]
 name = "pardus-cast-ui"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "gtk4",
  "libc",
  "pardus-cast-core",
+ "pardus-cast-doctor",
  "pardus-cast-media",
  "serde_json",
 ]
