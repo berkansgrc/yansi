@@ -4,12 +4,12 @@
 
 Arayüz; Wi-Fi kartı ve tahta adı seçimi, alıcıyı başlatma, bağlantı isteğini kabul/ret, anlık bağlantı durumu, gömülü video görüntüsü, ses açma/kapatma ve tam ekran kontrolleri içerir.
 
-## Pardus 25.2 üzerinde kullanma
+## Pardus 23 ve 25 üzerinde kullanma
 
-Linux x86_64 için `yansi_0.3.0-2_amd64.deb` dosyasını tahtaya kopyalayın ve bulunduğu dizinde çalıştırın:
+Linux x86_64 için `yansi_0.3.0-3_amd64.deb` dosyasını tahtaya kopyalayın ve bulunduğu dizinde çalıştırın:
 
 ```bash
-sudo apt install ./yansi_0.3.0-2_amd64.deb
+sudo apt install ./yansi_0.3.0-3_amd64.deb
 ```
 
 Tahtanın etkin masaüstü oturumunda grafik Polkit yetkilendirme aracısı çalışmalıdır. Grafik uygulamayı normal kullanıcıyla açın. Kurulum sonrası Rust derleyicisi gerekmez.

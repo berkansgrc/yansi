@@ -13,14 +13,14 @@ Yansı, Huawei ve Miracast destekli tabletlerin ekranını Pardus/Linux akıllı
 - Bağlantı isteği onayı, görüntü ve ses çözme, tam ekran ve durdurma kontrolleri.
 - Donanım uyumluluk teşhisi ve oturum sonrasında ağ ayarlarını geri yükleme.
 
-Pardus 25.2 amd64 ve Debian 13 üzerinde paket kurulumu ve kaldırma doğrulandı. Gerçek Huawei tablet ile akıllı tahta donanımında uçtan uca kablosuz bağlantı, görüntü ve ses saha testi henüz tamamlanmadı. Yansı, kullanılmayan Wi-Fi Direct uyumlu fiziksel kart gerektirir.
+Pardus 23.5 ve 25.2 amd64 konteynerlerinde paket kurulumu ve kaldırma doğrulandı. Gerçek Huawei tablet ile akıllı tahta donanımında uçtan uca kablosuz bağlantı, görüntü ve ses saha testi henüz tamamlanmadı. Yansı, kullanılmayan Wi-Fi Direct uyumlu fiziksel kart gerektirir.
 
 ## Kurulum
 
-**[Yansı 0.3.0 (.deb, amd64)](https://github.com/berkansgrc/yansi/releases/download/v0.3.0/yansi_0.3.0-2_amd64.deb)** dosyasını [sürüm sayfasından](https://github.com/berkansgrc/yansi/releases/tag/v0.3.0) indirip Pardus Paket Kurucu ile yükleyin. Terminal ile kurulum alternatifi:
+**[Yansı 0.3.0-3 (.deb, amd64)](https://github.com/berkansgrc/yansi/releases/download/v0.3.0/yansi_0.3.0-3_amd64.deb)** dosyasını [sürüm sayfasından](https://github.com/berkansgrc/yansi/releases/tag/v0.3.0) indirip Pardus Paket Kurucu ile yükleyin. Pardus 23 ve 25 için tek dosya yeterlidir. Kurucu uygun GLib paketini otomatik seçer. Terminal ile kurulum alternatifi:
 
 ```bash
-sudo apt install ./yansi_0.3.0-2_amd64.deb
+sudo apt install ./yansi_0.3.0-3_amd64.deb
 ```
 
 Uygulama menüsünden Yansı’yı açın, **Yansıtmayı başlat** düğmesine dokunun ve yönetici kimlik doğrulamasını tamamlayın. Tabletin kablosuz projeksiyon menüsünden `Yansi-Tahta` adını seçip bağlantıyı onaylayın.

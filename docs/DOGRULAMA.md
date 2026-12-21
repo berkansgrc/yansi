@@ -56,3 +56,20 @@ Rust 1.100.1 ile toplam 26 test geçti (20 önceki test, 2 P2P/WFD olay ayrışt
 - `desktop-file-validate` ve `appstreamcli validate --no-net` başarılı. AppStream mevcut büyük harfli `org.yansi.Cast` kimliği için yalnızca biçim önerisi bildirdi.
 - Resmî Pardus 25.2 amd64 ortamına 0.3.0-2 paketi imzalı depolarla kuruldu. `dpkg -V`, MIT lisansı ve AppStream dosyaları, komut sürümü ve uygulama yardım çıktısı doğrulandı. Kaldırma testi başarılı.
 - Dosya bütünlüğü SHA-256 kontrol toplamıyla doğrulandı. GitHub Releases ön sürümünde aynı `.deb` ve kontrol toplamı yayımlanır.
+
+## Yansı 0.3.0-3 — Pardus 23 ve 25
+
+Pardus Paket Kurucu 0.7.1 ile aynı bağımlılık kontrolü (`apt.debfile.DebPackage.check()`) temiz amd64 konteynerlerinde çalıştırıldı. Grafik pencere etkileşimi bu testin kapsamında değildir.
+
+| Ortam | 0.3.0-2 | 0.3.0-3 ile seçilen paket |
+| --- | --- | --- |
+| Pardus 23.5 | `libglib2.0-0t64 (>= 2.74)` hatası | `libglib2.0-0` (2.74.6) |
+| Pardus 25.2 | Başarılı | `libglib2.0-0t64` (2.84.4) |
+
+Testi tekrarlamak için GLib kurulu olmayan temiz bir Pardus 23 veya 25 amd64 test ortamında paket listelerini güncelleyin ve `python3-apt` kurun. Proje dizininde şu komutu çalıştırın.
+
+```sh
+python3 packaging/check-deb.py dist/yansi_0.3.0-3_amd64.deb
+```
+
+Ayrı Pardus 23.5 ve 25.2 amd64 konteynerlerinde aynı dosyayla kurulum (`apt-get install --no-install-recommends`), `apt-get check`, `dpkg -V yansi`, arayüz ve oynatıcı için `ldd -r`, `yansi --help`, `yansi-doctor --version` ve kaldırma başarılı oldu. GStreamer eklentileri `rtpjitterbuffer`, `rtpmp2tdepay`, `tsdemux`, `h264parse`, `avdec_h264`, `avdec_aac` ve `autoaudiosink` iki ortamda da bulundu.

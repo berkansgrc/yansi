@@ -1,6 +1,8 @@
 # Yansı 0.3.0 — ilk açık kaynak ön sürüm
 
-İlk MIT lisanslı açık kaynak sürümü. Pardus 25.2 ve Debian 13 amd64 için `.deb` paketini içerir.
+**[Pardus 23 ve 25 için Yansı 0.3.0-3 indir (.deb, amd64)](https://github.com/berkansgrc/yansi/releases/download/v0.3.0/yansi_0.3.0-3_amd64.deb)**
+
+Pardus Paket Kurucu’da dosyayı açıp **Yükle** düğmesine dokunun. 0.3.0-2 paketinde `libglib2.0-0t64` hatası aldıysanız yeni dosyayı açmanız yeterli. Paket yöneticisi sisteminizin depolarındaki uygun GLib paketini otomatik seçer.
 
 - Rust, GTK4, GStreamer ile Türkçe dokunmatik ekran yansıtma uygulaması.
 - Boş Wi-Fi Direct uyumlu kartı otomatik seçme ve hazırlama.
@@ -8,10 +10,6 @@
 - Oturumu kapatınca önceden ayrılan kartın yönetim durumunu geri yükleme.
 - Uygulama menüsü simgesi, MIT lisansı ve AppStream mağaza metaverisi.
 
-`yansi_0.3.0-2_amd64.deb` paketi, daha önce test edilen 0.3.0 uygulama ikilileriyle güncel lisans ve mağaza metaverisini içerir.
-
-Paket kurulum ve kaldırma testleri Pardus 25.2 ve Debian 13 üzerinde doğrulanmıştır. Gerçek Huawei tablet ve akıllı tahta Wi-Fi donanımıyla uçtan uca test henüz tamamlanmamıştır. Bu nedenle sürüm ön sürüm olarak sunulmaktadır.
+Bu revizyon 0.3.0 uygulamasının kurulum bağımlılıklarını günceller. Huawei tablet ve akıllı tahta arasında gerçek donanımda görüntü ve ses aktarımı henüz doğrulanmadı.
 
 [Pardus kullanım kılavuzu](https://github.com/berkansgrc/yansi/blob/main/docs/ARAYUZ.md) · [Hata bildir](https://github.com/berkansgrc/yansi/issues)
-
-0.3.0-2 paket revizyonu resmî Pardus 25.2 amd64 ortamında yeniden kuruldu ve kaldırıldı. MIT lisansı ve AppStream mağaza dosyaları doğrulandı.
