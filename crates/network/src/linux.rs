@@ -1,4 +1,4 @@
-use crate::{adapter, desktop::Desktop};
+use crate::{adapter, desktop::Desktop, recovery};
 use crate::{
     protocol::{event, source_port, Event},
     Options,
@@ -12,6 +12,7 @@ use std::os::fd::AsRawFd;
 use std::os::unix::{
     fs::{DirBuilderExt, PermissionsExt},
     net::UnixDatagram,
+    process::CommandExt,
 };
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -54,17 +55,32 @@ pub(super) fn command(program: &str, args: &[&str]) -> io::Result<String> {
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
+/// Helpers must not outlive a killed receiver and keep the radio in its namespace.
+fn die_with_receiver(command: &mut Command) -> &mut Command {
+    // prctl is async-signal-safe, as required between fork and exec.
+    unsafe {
+        command.pre_exec(|| {
+            if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGTERM as libc::c_ulong) != 0 {
+                return Err(io::Error::last_os_error());
+            }
+            Ok(())
+        })
+    }
+}
+
 struct Process(Child);
 impl Process {
     fn spawn(program: &str, args: &[&str]) -> io::Result<Self> {
         Ok(Self(
-            Command::new(program)
-                .args(args)
-                .env("LC_ALL", "C")
-                .stdin(Stdio::null())
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .spawn()?,
+            die_with_receiver(
+                Command::new(program)
+                    .args(args)
+                    .env("LC_ALL", "C")
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null()),
+            )
+            .spawn()?,
         ))
     }
     fn running(&mut self) -> io::Result<()> {
@@ -353,15 +369,17 @@ fn ip_info(
     fs::write(&script, "#!/bin/sh\ncase \"$1\" in bound|renew) printf '%s\\n' \"$ip\" \"$subnet\" \"$serverid\" \"$router\" > \"$PARDUS_CAST_LEASE\" ;; esac\n")?;
     fs::set_permissions(&script, fs::Permissions::from_mode(0o700))?;
     let mut client = Process(
-        Command::new("udhcpc")
-            .args([
-                "-f", "-n", "-q", "-t", "8", "-T", "2", "-i", interface, "-s", &script,
-            ])
-            .env("PARDUS_CAST_LEASE", &lease)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()?,
+        die_with_receiver(
+            Command::new("udhcpc")
+                .args([
+                    "-f", "-n", "-q", "-t", "8", "-T", "2", "-i", interface, "-s", &script,
+                ])
+                .env("PARDUS_CAST_LEASE", &lease)
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null()),
+        )
+        .spawn()?,
     );
     let deadline = Instant::now() + Duration::from_secs(25);
     while !should_stop(desktop) && Instant::now() < deadline {
@@ -466,6 +484,7 @@ fn run_inner(mut options: Options, desktop: Option<&Desktop>) -> io::Result<()> 
         libc::signal(libc::SIGTERM, stop as *const () as libc::sighandler_t);
     }
     let _reservation = adapter::reserve()?;
+    recovery::run();
     for tool in ["wpa_supplicant", "dnsmasq", "udhcpc"] {
         if !std::env::var_os("PATH")
             .is_some_and(|p| std::env::split_paths(&p).any(|dir| dir.join(tool).is_file()))

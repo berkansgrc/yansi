@@ -46,7 +46,7 @@ pub fn collect(host: &impl Host, platform: &str, arch: &str) -> Report {
         return Report::new(platform, arch, vec![Check::new(
             "platform", "Linux hedef sistemi", true, Status::Fail,
             "Bu bilgisayar Linux değil. Linux komutları çalıştırılmadı; tahta uyumluluğu ölçülmedi.",
-            "Aracı Pardus 23 veya 25 yüklü tahtada normal masaüstü kullanıcısıyla çalıştırın.",
+            "Aracı Pardus 23/25 veya Debian 12/13 yüklü tahtada normal masaüstü kullanıcısıyla çalıştırın.",
         )]);
     }
     let mut checks = vec![Check::new(
@@ -101,6 +101,18 @@ pub fn collect(host: &impl Host, platform: &str, arch: &str) -> Report {
     Report::new(platform, arch, checks)
 }
 
+fn supported(id: &str, version: &str) -> bool {
+    let mut parts = version.split('.');
+    let major = parts.next().unwrap_or_default();
+    parts.all(|p| !p.is_empty() && p.bytes().all(|c| c.is_ascii_digit()))
+        && include_str!("../../../packaging/offline/targets.tsv")
+            .lines()
+            .any(|line| {
+                let mut fields = line.split_whitespace();
+                fields.next() == Some(id) && fields.next() == Some(major)
+            })
+}
+
 fn distro(host: &impl Host, checks: &mut Vec<Check>) {
     let text = host
         .read("/etc/os-release")
@@ -108,7 +120,7 @@ fn distro(host: &impl Host, checks: &mut Vec<Check>) {
     let Some(text) = text else {
         checks.push(Check::new(
             "distribution",
-            "Pardus 23 veya 25 hedefi",
+            "Pardus 23/25 veya Debian 12/13 hedefi",
             true,
             Status::Unknown,
             "os-release okunamadı.",
@@ -118,15 +130,15 @@ fn distro(host: &impl Host, checks: &mut Vec<Check>) {
     };
     let id = os_field(&text, "ID").unwrap_or_default();
     let version = os_field(&text, "VERSION_ID").unwrap_or_default();
-    let status = if id == "pardus" && matches!(version.split('.').next(), Some("23" | "25")) {
+    let status = if supported(&id, &version) {
         Status::Pass
     } else {
         Status::Warning
     };
     checks.push(Check::new(
-        "distribution", "Pardus 23 veya 25 hedefi", true, status,
+        "distribution", "Pardus 23/25 veya Debian 12/13 hedefi", true, status,
         format!("Dağıtım kimliği: {}; sürüm: {}.", if id.is_empty() { "bilinmiyor" } else { &id }, if version.is_empty() { "bilinmiyor" } else { &version }),
-        if status == Status::Pass { "" } else { "Bu sürüm hedef Pardus 23 veya 25 olarak doğrulanmadı. ETAP/dağıtım varyantını ve paket uyumunu ayrıca kontrol edin." },
+        if status == Status::Pass { "" } else { "Bu sürüm hedef Pardus 23/25 veya Debian 12/13 olarak doğrulanmadı. ETAP/dağıtım varyantını ve paket uyumunu ayrıca kontrol edin." },
     ));
 }
 
@@ -830,6 +842,43 @@ mod tests {
                 .status,
             Status::Pass
         );
+    }
+
+    #[test]
+    fn only_supported_distribution_pairs_allow_repairs() {
+        for (id, version, eligible) in [
+            ("debian", "12", true),
+            ("debian", "12.15", true),
+            ("debian", "13", true),
+            ("debian", "13.1", true),
+            ("pardus", "23.5", true),
+            ("pardus", "25.2", true),
+            ("debian", "23", false),
+            ("pardus", "12", false),
+            ("ubuntu", "12", false),
+            ("debian", "13.testing", false),
+            ("debian", "14", false),
+            ("debian", "", false),
+        ] {
+            let mut h = healthy_host();
+            h.files.insert(
+                "/etc/os-release".into(),
+                format!("ID={id}\nVERSION_ID=\"{version}\"\n"),
+            );
+            h.set("nmcli", &["radio", "wifi"], State::Success, "disabled");
+            h.set(
+                "rfkill",
+                &["--noheadings", "--raw", "--output", "TYPE,DEVICE,SOFT,HARD"],
+                State::Success,
+                "wlan phy0 blocked unblocked",
+            );
+            let report = collect(&h, "linux", "x86_64");
+            assert_eq!(
+                crate::repair::Plan::from_report(&report).steps().len(),
+                usize::from(eligible),
+                "{id} {version}"
+            );
+        }
     }
 
     #[test]

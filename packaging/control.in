@@ -10,4 +10,4 @@ Depends: curl, ca-certificates, libc6 (>= 2.34), libgcc-s1, libgtk-4-1 (>= 4.8),
 Recommends: mate-polkit | polkit-1-auth-agent, pciutils, pulseaudio-utils, gstreamer1.0-alsa, gstreamer1.0-pulseaudio
 Description: Yansi wireless display receiver for smartboards
  A Turkish GTK4 interface, Wi-Fi Direct and Miracast receiver, GStreamer
- video and audio playback, and Linux hardware diagnostics for Pardus.
+ video and audio playback, and Linux hardware diagnostics for Pardus and Debian.

@@ -2,11 +2,11 @@
 
 ![Yansı — GTK4 arayüzü](docs/yansi-onizleme.png)
 
-Yansı, Miracast destekli Android tabletlerin ekranını Pardus/Linux akıllı tahtalara kablosuz yansıtmayı hedefleyen, Rust ile geliştirilmiş MIT lisanslı bir uygulamadır.
+Yansı, Miracast destekli Android tabletlerin ekranını Pardus veya Debian kullanan akıllı tahtalara kablosuz yansıtmayı hedefleyen, Rust ile geliştirilmiş MIT lisanslı bir uygulamadır.
 
 *Experimental wireless display receiver for Linux smartboards, powered by Rust, GTK4 and GStreamer.*
 
-## Deneysel sürüm 0.3.3
+## Deneysel sürüm 0.3.4
 
 - Türkçe, dokunmatik akıllı tahta arayüzü.
 - Otomatik kullanılmayan Wi-Fi Direct kartı seçimi ve bağlantı hazırlığı.
@@ -14,7 +14,7 @@ Yansı, Miracast destekli Android tabletlerin ekranını Pardus/Linux akıllı t
 - GitHub üzerinden otomatik sürüm denetimi, indirme ve yönetici onaylı güncelleme.
 - [Uyumluluk denetimi ve onaylı otomatik onarım](docs/TESHIS.md) ile eksik paketleri, kapalı Wi-Fi ayarını ve ağ hizmetini kontrol etme.
 
-Pardus 23.5 ve 25.2 amd64 konteynerlerinde paket kurulumu ve kaldırma doğrulandı. Gerçek Android tablet ile akıllı tahta donanımında uçtan uca kablosuz bağlantı, görüntü ve ses saha testi henüz tamamlanmadı. Yansı, kullanılmayan Wi-Fi Direct uyumlu fiziksel kart gerektirir.
+Çevrimdışı kurulum ve onaylı otomatik onarım Pardus 23/25 ve Debian 12/13 amd64 için hazırlanmıştır. Gerçek Android tablet ile akıllı tahta donanımında uçtan uca kablosuz bağlantı, görüntü ve ses saha testi henüz tamamlanmadı. Yansı, kullanılmayan Wi-Fi Direct uyumlu fiziksel kart gerektirir.
 
 ## Tablet uyumluluğu
 
@@ -22,14 +22,16 @@ Android tabletin Miracast ile ekran paylaşabilmesi gerekir. Menü adı modele g
 
 ## Kurulum
 
-**[Yansı 0.3.3-1 (.deb, amd64)](https://github.com/berkansgrc/yansi/releases/download/v0.3.3/yansi_0.3.3-1_amd64.deb)** dosyasını [sürüm sayfasından](https://github.com/berkansgrc/yansi/releases/tag/v0.3.3) indirip Pardus Paket Kurucu ile yükleyin. Pardus 23 ve 25 için tek dosya yeterlidir. Kurucu uygun GLib paketini otomatik seçer. Eksik zorunlu bileşenleri Pardus depolarından indirmek için internet erişimi ve kurulum için yönetici onayı gerekir.
+**[Çevrimdışı kurucuyu indir (.run, amd64)](https://github.com/berkansgrc/yansi/releases/download/v0.3.4/Yansi-0.3.4-1-Pardus-Debian-amd64.run)**. İnternete erişemeyen tahtalarda yalnızca bu dosya yeterlidir. Kurucu dağıtımı ve sürümü otomatik belirler. [Kurulum kılavuzu](packaging/offline/README.md).
+
+**[Yansı 0.3.4-1 (.deb, amd64)](https://github.com/berkansgrc/yansi/releases/download/v0.3.4/yansi_0.3.4-1_amd64.deb)** dosyasını [sürüm sayfasından](https://github.com/berkansgrc/yansi/releases/tag/v0.3.4) indirip sistemin paket kurucusuyla yükleyin. Kurucu uygun GLib paketini otomatik seçer. Eksik zorunlu bileşenleri sistemin depolarından indirmek için internet erişimi ve kurulum için yönetici onayı gerekir.
 
 0.3.1 ve önceki sürümlerden geçişte yeni dosyayı bir kez kendiniz yükleyin. Sonraki güncellemelerde [Yansı’nın güncelleme düğmesini](docs/ARAYUZ.md#otomatik-güncellemeler) kullanabilirsiniz.
 
 Terminalden kurmak isterseniz indirdiğiniz dosyanın bulunduğu dizinde çalıştırın.
 
 ```bash
-sudo apt install ./yansi_0.3.3-1_amd64.deb
+sudo apt install ./yansi_0.3.4-1_amd64.deb
 ```
 
 Uygulama menüsünden Yansı’yı açın, **Yansıtmayı başlat** düğmesine dokunun ve yönetici kimlik doğrulamasını tamamlayın. Tabletin kablosuz projeksiyon menüsünden `Yansi-Tahta` adını seçip bağlantıyı onaylayın.

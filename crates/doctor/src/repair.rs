@@ -65,7 +65,7 @@ pub fn packages(host: &impl Runner, checks: &mut Vec<Check>) {
                         Status::Warning
                     },
                     *name,
-                    "Pardus depolarından kurun. İnternet erişimi gerekebilir.",
+                    "Sistemin paket depolarından kurun. İnternet erişimi gerekebilir.",
                 ));
             }
             None => unknown = true,
@@ -74,7 +74,7 @@ pub fn packages(host: &impl Runner, checks: &mut Vec<Check>) {
     if missing == 0 || unknown {
         checks.push(Check::new(
             "packages",
-            "Pardus paketleri",
+            "Sistem paketleri",
             false,
             if unknown {
                 Status::Unknown

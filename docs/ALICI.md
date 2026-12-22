@@ -56,7 +56,9 @@ Ctrl+C ile kapatın veya tabletin bağlantısını kesin. Uygulama kendi P2P gru
 sudo nmcli device set wlan1 managed yes
 ```
 
-Kart sürücüsü tarafından yeniden adlandırılırsa `iw dev` ile güncel adını bulun. Zorla SIGKILL veya güç kesintisi sonrası kendi ağ ad alanı/süreçleri kalmış olabilir. Önce `sudo ip netns list` ve `sudo ip netns pids pardus-cast-PID` ile **tam olarak denemeye ait** ad ve süreçleri belirleyin, bunları normal biçimde kapatın ve `sudo ip netns delete pardus-cast-PID` ile ad alanını kaldırın. `PID` örnek yer tutucudur; başka bir ad alanını silmeyin. Wi-Fi kartının geri döndüğünü `iw dev` ile doğrulayın.
+Kart sürücüsü tarafından yeniden adlandırılırsa `iw dev` ile güncel adını bulun. Alıcı zorla sonlandırılırsa (SIGKILL veya çökme) yardımcı süreçleri de kapanır, ancak kart ayrı ağ ad alanında kalabilir. Yansı’yı yeniden başlatın: alıcı açılırken yalnızca kendisine ait `pardus-cast-PID` ad alanlarını ve geçici dizinleri temizler, kartın `/run/yansi-adapter-phyN` dosyasında saklanan önceki yönetim ve bağlantı ayarını geri yükler. Bilgisayarı yeniden başlatmak da kartı geri getirir. Yansı yeniden açılana kadar kart sistemde görünmez.
+
+Temizlik başarısız olursa hata terminale yazılır. `sudo ip netns list` ve `sudo ip netns pids pardus-cast-PID` ile **tam olarak denemeye ait** ad ve süreçleri belirleyin, bunları kapatın ve `sudo ip netns delete pardus-cast-PID` ile ad alanını kaldırın. `PID` örnek yer tutucudur; başka bir ad alanını silmeyin. Wi-Fi kartının geri döndüğünü `iw dev` ile doğrulayın.
 
 ## Protokol ve destek sınırları
 

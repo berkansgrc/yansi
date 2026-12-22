@@ -1,13 +1,13 @@
-# Yansı — Pardus 23 ve 25 kurulum paketi
+# Yansı — Pardus 23/25 ve Debian 12/13 kurulum paketi
 
 ## Kurulum
 
-Pardus 23 ve 25 için aynı amd64 dosyasını kullanın. Dosyayı çift tıklayıp Pardus Paket Kurucu’da **Yükle** düğmesine basın. APT, kurulu paketlerden veya etkin depolardan GLib 2.74 ve üzerini seçer. Pardus 23’te `libglib2.0-0`, Pardus 25’te `libglib2.0-0t64` kullanılır. Eksik paketler için internet bağlantısı gerekir. Bağımlılık hatası sürerse paket listelerini yenileyin ve sistem sürümüne uygun depoların etkin olduğunu kontrol edin.
+Pardus 23/25 ve Debian 12/13 için aynı amd64 dosyasını kullanın. Dosyayı çift tıklayıp sisteminizin paket kurucusunda **Yükle** düğmesine basın. APT, kurulu paketlerden veya etkin depolardan GLib 2.74 ve üzerini seçer. Pardus 23 ve Debian 12’de `libglib2.0-0`, Pardus 25 ve Debian 13’te `libglib2.0-0t64` kullanılır. Eksik paketler için internet bağlantısı gerekir. Bağımlılık hatası sürerse paket listelerini yenileyin ve sistem sürümüne uygun depoların etkin olduğunu kontrol edin.
 
-[Sürüm sayfasındaki](https://github.com/berkansgrc/yansi/releases/tag/v0.3.3) `yansi_0.3.3-1_amd64.deb` dosyasını x86_64 mimarili tahtaya kopyalayın. Terminali tercih ederseniz dosyanın bulunduğu dizinden çalıştırın:
+[Sürüm sayfasındaki](https://github.com/berkansgrc/yansi/releases/tag/v0.3.4) `yansi_0.3.4-1_amd64.deb` dosyasını x86_64 mimarili tahtaya kopyalayın. Terminali tercih ederseniz dosyanın bulunduğu dizinden çalıştırın:
 
 ```bash
-sudo apt install ./yansi_0.3.3-1_amd64.deb
+sudo apt install ./yansi_0.3.4-1_amd64.deb
 ```
 
 Uygulama menüsünden **Yansı** uygulamasını açın veya normal masaüstü kullanıcısı olarak `yansi` komutunu çalıştırın. Donanımı kontrol etmek için `yansi-doctor`, ağ bağlantısı açmadan arayüzü denemek için `yansi --demo` komutunu kullanın. Kurulum paket yöneticisi aracılığıyla GTK, GStreamer, yazı tipi ve kablosuz ağ bağımlılıklarını kurar. Minimal Pardus kurulumunda NetworkManager’ın kurulum betiğinin ihtiyaç duyduğu Perl de bağımlılıklara eklenmiştir. Rust derleyicisi gerekmez.
@@ -41,3 +41,7 @@ sh packaging/build-deb.sh
 ```
 
 Paket sürümü çalışma alanındaki `Cargo.toml` sürümü ve `build-deb.sh` içindeki Debian paket revizyonundan türetilir. Betik Linux `dpkg-deb`, GNU temel araçları ve amd64 ELF dosyaları gerektirir. Paket içeriği geçici dizinde hazırlanır. Masaüstü girdisi, SVG, AppStream mağaza verisi, MIT lisansı, dar kapsamlı Polkit eylemi ve Türkçe kullanım belgeleri pakete eklenir. Bağımlılık lisans metinleri `third-party-notices.txt` dosyasında bulunur.
+
+## İnternetsiz tahtalar
+
+[Çevrimdışı kurucunun kullanımı ve hazırlanması](offline/README.md)

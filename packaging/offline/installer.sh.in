@@ -1,0 +1,108 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+self=$(readlink -f -- "$0")
+version='@VERSION@'
+fail() { echo "Yansı: $*" >&2; exit 1; }
+
+# The generated index selects only chunks present in this distribution's APT repository.
+install_local() {
+    local size digest skip item total=0
+    local -a chunks
+    local ID="" VERSION_ID="" NAME=""
+    . /etc/os-release
+    [[ $(dpkg --print-architecture) == amd64 ]] || fail "amd64 işlemci gerekli."
+    [[ "$VERSION_ID" =~ ^[0-9]+(\.[0-9]+)*$ ]] || fail "Sistem sürümü okunamadı."
+    case "$ID:${VERSION_ID%%.*}" in
+        @TARGETS@
+        *) fail "Desteklenmeyen sistem: $ID $VERSION_ID. Pardus 23/25 veya Debian 12/13 gerekli." ;;
+    esac
+    echo "$NAME $VERSION_ID • Yansı $version"
+    echo "Çevrimdışı paketler denetleniyor. Kurulum bitene kadar belleği çıkarmayın."
+    for item in "${chunks[@]}"; do
+        IFS=: read -r skip size digest <<<"$item"
+        total=$((total + size))
+    done
+    [[ $(df -Pk /var/tmp | awk 'END{print $4}') -gt $((total / 512 + 40960)) ]] ||
+        fail "/var/tmp üzerinde yeterli boş alan yok."
+    work=$(mktemp -d /var/tmp/yansi.XXXXXXXX)
+    trap 'rm -rf -- "$work"' EXIT
+    cd "$work"
+    for item in "${chunks[@]}"; do
+        IFS=: read -r skip size digest <<<"$item"
+        dd if="$self" of=data.tar bs=1M iflag=skip_bytes,count_bytes skip=$((@OFFSET@ + skip)) count="$size" status=none
+        echo "$digest  data.tar" | sha256sum --check --status ||
+            fail "Dosya eksik veya bozuk. Kurulum yapılmadı."
+        if [[ $1 != --verify ]]; then tar --no-same-owner -xf data.tar; fi
+        rm data.tar
+    done
+    if [[ $1 == --verify ]]; then echo "Paket bütünlüğü doğrulandı."; return; fi
+    [[ $(dpkg-deb -f yansi.deb Package) == yansi && $(dpkg-deb -f yansi.deb Version) == "$version" ]] ||
+        fail "Paket sürümü geçersiz."
+    mkdir -p lists/partial archives/partial
+    echo "deb [trusted=yes] file:$work ./" > local.list
+    chmod 755 "$work"
+    export DEBIAN_FRONTEND=noninteractive
+    local apt=(apt-get -o "Dir::Etc::sourcelist=$work/local.list" -o Dir::Etc::sourceparts=-
+        -o "Dir::State::lists=$work/lists" -o "Dir::Cache::archives=$work/archives"
+        -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache= -o Acquire::Languages=none
+        -o Acquire::Retries=0 -o APT::Update::Error-Mode=any)
+    "${apt[@]}" update -qq
+    local targets=("yansi=$version") pkg
+    for pkg in pciutils pulseaudio-utils gstreamer1.0-alsa gstreamer1.0-pulseaudio; do
+        if ! dpkg-query -W -f='${db:Status-Status}' "$pkg" 2>/dev/null | grep -qx installed; then
+            targets+=("$pkg")
+        fi
+    done
+    if ! dpkg-query -W -f='${db:Status-Status} ${Provides}\n' | grep -E '^installed .*polkit-1-auth-agent' >/dev/null; then
+        targets+=(mate-polkit)
+    fi
+    local action=(--no-remove --no-install-recommends -y install "${targets[@]}")
+    echo "Bağımlılıklar kontrol ediliyor…"
+    "${apt[@]}" --simulate "${action[@]}" >plan || fail "Bağımlılıklar uyuşmuyor. Kurulum başlatılmadı."
+    if [[ $1 == --check ]]; then tail -n 4 plan; echo "Kurulum planı hazır."; return; fi
+    echo "Yansı kuruluyor…"
+    "${apt[@]}" -q "${action[@]}"
+    [[ $(dpkg-query -W -f='${Status} ${Version}' yansi) == "install ok installed $version" ]] ||
+        fail "Kurulum tamamlanamadı."
+    echo "Kurulum tamamlandı. Uygulamalar menüsünden Yansı’yı açabilirsiniz."
+}
+
+case ${1:-} in
+    --verify) install_local --verify ;;
+    --check|--install)
+        (( EUID == 0 )) || fail "Yönetici yetkisi gerekli."
+        install_local "$1" ;;
+    ''|--terminal)
+        if [[ ! -t 1 && ${1:-} != --terminal && $EUID != 0 ]]; then
+            if command -v zenity >/dev/null && command -v pkexec >/dev/null; then
+                log=$(mktemp)
+                trap 'rm -f -- "$log"' EXIT
+                # Keep the installer independent of the lifetime of the progress window.
+                pkexec /bin/bash "$self" --install >"$log" 2>&1 &
+                pid=$!
+                (while kill -0 "$pid" 2>/dev/null; do sleep 1; done) |
+                    zenity --progress --pulsate --auto-close --no-cancel --title="Yansı" \
+                    --text="Yansı için çevrimdışı kurulum sürüyor. Lütfen bekleyin." || true
+                if wait "$pid"; then
+                    zenity --info --title="Yansı" --text="Kurulum tamamlandı. Uygulamalar menüsünden Yansı’yı açabilirsiniz."
+                else
+                    zenity --error --title="Yansı" --no-markup --text="Kurulum tamamlanamadı. $(tail -n 6 "$log")"
+                    exit 1
+                fi
+                exit 0
+            fi
+            exec x-terminal-emulator -e /bin/bash "$self" --terminal
+        fi
+        auth=()
+        if (( EUID != 0 )); then
+            if command -v pkexec >/dev/null; then auth=(pkexec); else auth=(sudo); fi
+        fi
+        result=0
+        "${auth[@]}" /bin/bash "$self" --install || result=$?
+        if ((result)); then echo "Kurulum tamamlanmadı. Yukarıdaki açıklamayı kontrol edin."; fi
+        if [[ ${1:-} == --terminal ]]; then read -r -p "Kapatmak için Enter’a basın." || true; fi
+        exit "$result" ;;
+    *) fail "Geçersiz seçenek." ;;
+esac
+exit 0

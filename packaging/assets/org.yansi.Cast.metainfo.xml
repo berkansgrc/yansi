@@ -12,9 +12,9 @@
   </developer>
   <description>
     <p>Yansı is a Miracast receiver with a Turkish touch-friendly interface for Linux smartboards, developed in Rust and GTK4. It checks unused wireless adapters for Wi-Fi Direct capabilities, prepares an eligible adapter, and plays video and audio from compatible Android tablets using GStreamer.</p>
-    <p>Wi-Fi Direct hardware and administrator authentication are required. This is an experimental release: it targets Pardus 23 and 25 amd64, and physical tablet and smartboard integration still needs testing.</p>
+    <p>Wi-Fi Direct hardware and administrator authentication are required. This is an experimental release: it targets Pardus 23/25 and Debian 12/13 amd64, and physical tablet and smartboard integration still needs testing.</p>
     <p xml:lang="tr">Yansı, Rust ve GTK4 ile geliştirilen, Türkçe dokunmatik arayüze sahip bir Miracast alıcısıdır. Kullanılmayan kablosuz kartlarda Wi-Fi Direct desteğini denetler, uygun kartı bağlantıya hazırlar ve Miracast destekli Android tabletin görüntü ve sesini GStreamer ile oynatır.</p>
-    <p xml:lang="tr">Wi-Fi Direct destekli donanım ve yönetici kimlik doğrulaması gerekir. Bu deneysel sürüm Pardus 23 ve 25 amd64 için hazırlanmıştır. Gerçek tablet ve akıllı tahta bağlantısı saha testine ihtiyaç duymaktadır.</p>
+    <p xml:lang="tr">Wi-Fi Direct destekli donanım ve yönetici kimlik doğrulaması gerekir. Bu deneysel sürüm Pardus 23/25 ve Debian 12/13 amd64 için hazırlanmıştır. Gerçek tablet ve akıllı tahta bağlantısı saha testine ihtiyaç duymaktadır.</p>
   </description>
   <launchable type="desktop-id">org.yansi.Cast.desktop</launchable>
   <url type="homepage">https://github.com/berkansgrc/yansi</url>
@@ -33,6 +33,12 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.3.4" date="2026-12-22" type="development">
+      <description>
+        <p>Offline setup and user-approved repairs now support Debian 12 and 13.</p>
+        <p xml:lang="tr">Çevrimdışı kurulum ve kullanıcı onaylı onarım Debian 12 ve 13 desteği kazandı.</p>
+      </description>
+    </release>
     <release version="0.3.3" date="2026-12-21" type="development">
       <description>
         <p>Compatibility checks and user-approved repairs for missing packages and network settings.</p>

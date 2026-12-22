@@ -1,15 +1,16 @@
-# Yansı 0.3.3 — Uyumluluk ve otomatik onarım
+# Yansı 0.3.4 — Debian 12 ve 13 desteği
 
-**[Pardus 23 ve 25 için 0.3.3-1 paketini indir (.deb, amd64)](https://github.com/berkansgrc/yansi/releases/download/v0.3.3/yansi_0.3.3-1_amd64.deb)**
+Pardus 23, Pardus 25, Debian 12 ve Debian 13 için aynı amd64 kurucuyu kullanabilirsiniz.
 
-Yansı 0.3.2 kuruluysa **Güncellemeleri denetle** düğmesini kullanabilirsiniz. Yükledikten sonra Yansı’yı yeniden açın.
+- **[Çevrimdışı kurucu (.run)](https://github.com/berkansgrc/yansi/releases/download/v0.3.4/Yansi-0.3.4-1-Pardus-Debian-amd64.run)** · [SHA-256](https://github.com/berkansgrc/yansi/releases/download/v0.3.4/Yansi-0.3.4-1-Pardus-Debian-amd64.run.sha256)
+- **[İnternet bağlantılı kurulum (.deb)](https://github.com/berkansgrc/yansi/releases/download/v0.3.4/yansi_0.3.4-1_amd64.deb)** · [SHA-256](https://github.com/berkansgrc/yansi/releases/download/v0.3.4/yansi_0.3.4-1_amd64.deb.sha256)
 
-1. Alıcı kapalıyken **Uyumluluk** düğmesine dokunun.
-2. Kablosuz kart, ağ hizmeti, sistem paketleri, görüntü ve ses ile ilgili sonuçları inceleyin.
-3. Önerilen işlemleri kabul ediyorsanız **Otomatik onar** düğmesine dokunun. İşlem bitince Yansı yeniden tarar.
+Yansı açıksa kapatın. Çevrimdışı kurucuya çift tıklayıp **Çalıştır** seçeneğini seçin ve yönetici onayı verin. Gerekirse dosyanın izinlerinden program olarak çalıştırmaya izin verin. Her sistem kendi paket dizinini kullanır.
 
-Onarım eksik paketleri kurmayı, durmuş NetworkManager hizmetini başlatmayı veya yazılımla kapatılmış Wi-Fi ayarını açmayı deneyebilir. Yönetici onayı ve paketler için internet gerekebilir. Kayıtlı ağlara otomatik bağlantı kurulabilir.
+**Uyumluluk** düğmesiyle denetim yapın. Uygulanabilir işlemler varsa **Otomatik onar** düğmesi görünür. Önerilen işlemleri inceleyip onaylayın. Eksik paketlerin sonradan kurulması için sistem depolarına erişim gerekebilir. İnternet yoksa çevrimdışı kurucuyu yeniden çalıştırabilirsiniz.
 
-Fiziksel donanım engelleri ve meşgul kartlar için öneri gösterilir. Deneysel sürümdür. Gerçek tablet ve akıllı tahta bağlantısı saha testi gerektirir.
+Alıcı beklenmedik biçimde kapanırsa Yansı’yı yeniden başlatın. Yarım kalan oturum temizlenir ve Wi-Fi kartının önceki ayarı geri yüklenir.
 
-[Denetim kapsamı](https://github.com/berkansgrc/yansi/blob/main/docs/TESHIS.md)
+Bu bir ön sürümdür. Gerçek donanımda Wi-Fi Direct bağlantısı ve Miracast yayını saha testi gerektirir.
+
+[Çevrimdışı kurulum](https://github.com/berkansgrc/yansi/blob/main/packaging/offline/README.md) · [Onarım kapsamı](https://github.com/berkansgrc/yansi/blob/main/docs/TESHIS.md)

@@ -5,6 +5,8 @@ mod desktop;
 #[cfg(target_os = "linux")]
 mod linux;
 mod protocol;
+#[cfg(target_os = "linux")]
+mod recovery;
 
 const HELP: &str = "Yansı — Miracast bağlantı prototipi\n\nKullanım: yansi-receiver [--interface auto|wlan1] [--name Yansi-Tahta-5A] [--peer AA:BB:CC:DD:EE:FF] [--media-socket YOL] [--ui-socket YOL]\n\nLinux'ta yönetici yetkisi gerekir. Auto seçeneği uygun, kullanılmayan Wi-Fi kartını bulur, geçici olarak hazırlar ve oturum sonunda geri verir.\n--peer verilmezse gelen PBC isteği terminalde onaylanır.\nBir oturum: Wi-Fi Direct, DHCP, RTSP ve RTP paket alımı. Ctrl+C ile sonlandırın.\n";
 

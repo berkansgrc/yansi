@@ -95,3 +95,18 @@ cargo test --locked -p pardus-cast-ui live_download -- --ignored --nocapture
 - Linux amd64 emülasyonunda 43 varsayılan test geçti. GTK özellikleriyle Clippy ve biçim denetimi başarılı. Boş ama engelli kart, meşgul kart, fiziksel engel, yazılım engeli, yönetici reddi, bilinmeyen durum ve izinli paket listesi sınandı.
 - Pardus 23.5 ve 25.2 amd64 konteynerlerinde 0.3.2-1 üzerinden yükseltme ve paket bütünlüğü doğrulandı. Üç isteğe bağlı paketin eksikliği saptandı. Onarımın APT komutu konteynerlerde doğrudan çalıştırıldı. Yeniden taramada üç uyarı da kalktı.
 - Pardus 23.5 sanal ekranında Uyumluluk penceresi ve önerilen paket listesi görüntülendi. Fiziksel Wi-Fi donanımı, yönetici onay penceresi ve gerçek ağ hizmeti üzerinde onarım doğrulanmadı.
+
+## Yansı 0.3.4 — Çökme sonrası Wi-Fi kurtarma
+
+- Linux amd64 emülasyonunda 46 varsayılan test, Clippy ve biçim denetimi geçti. GTK özellikleri bu koşuda derlenmedi.
+- Ubuntu 24.04 ARM64 sanal makinesinde `mac80211_hwsim` sanal Wi-Fi kartı kullanıldı. Hazır durumdaki alıcı SIGKILL ile kapatıldı. 0.3.3 yeniden açıldığında kartı bulamadı. Yeni kod kartı geri alıp yeniden hazır duruma geçti.
+- NetworkManager tarafından yönetilen ve yönetilmeyen kart, SIGTERM’e yanıt vermeyen süreç, 0.3.3’ten kalan ad alanı, çıkarılmış kart kaydı ve art arda dört çökme sınandı. Son normal kapanıştan sonra kalıntı görülmedi ve yönetim durumu geri geldi.
+- Tablet bağlıyken çökme ve gerçek Wi-Fi sürücüsü sınanmadı.
+
+## Yansı 0.3.4-1 — Paket ve çevrimdışı kurucu
+
+- Debian 12 amd64 emülasyonunda GTK ve GStreamer özellikleriyle Clippy ve 47 test geçti. Ağ gerektiren canlı indirme testi çalıştırılmadı.
+- Pardus 23.5, Pardus 25.2, Debian 12 ve Debian 13 amd64 konteynerlerinde 0.3.3-1 üzerinden yükseltme, `apt-get check`, dinamik bağlantılar, dağıtım tanıma ve kaldırma doğrulandı.
+- Ağ bağlantısı kapalı dört temiz konteynerde `packaging/offline/test.sh` başarılı oldu. Kesik dosyanın reddi, temiz kurulum, yeniden çalıştırma, paket bütünlüğü ve medya eklentileri sınandı.
+- Debian imajları `/usr/share/doc` dosyalarını atladığı için ilk koşuda `dpkg -V` başarısız oldu. Test artık bu imaj ayarını kaldırarak paketin tamamını denetler.
+- Fiziksel tahta, yönetici onay penceresi ve Miracast yayını sınanmadı.

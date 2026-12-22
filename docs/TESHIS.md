@@ -2,7 +2,7 @@
 
 ## Grafik arayüzden onarım
 
-**Uyumluluk** düğmesi yerel denetimi başlatır. **Otomatik onar** düğmesi yalnızca uygulanabilir bir işlem varsa gösterilir. Bu özellik Pardus 23 ve 25 amd64 içindir.
+**Uyumluluk** düğmesi yerel denetimi başlatır. **Otomatik onar** düğmesi yalnızca uygulanabilir bir işlem varsa gösterilir. Bu özellik Pardus 23/25 ve Debian 12/13 amd64 içindir.
 
 - Eksikliği doğrulanan ağ, medya ve teşhis paketlerini sabit bir listeden seçer. APT üzerinden kurulum için yönetici onayı ve depolara erişim gerekebilir. APT’ye paket kaldırma izni verilmez. Yetkilendirme araçları eksikse önce sistem yöneticisi bunları tamamlamalıdır.
 - NetworkManager hizmeti durmuşsa başlatmayı dener. Çalışan hizmeti yeniden başlatmaz.
@@ -28,7 +28,7 @@ Her komut için varsayılan zaman sınırı 3 saniyedir. Yavaş tahtada `--timeo
 
 | Kontrol | Salt okunur kaynak | Kararın sınırı |
 |---|---|---|
-| İşletim sistemi | `/etc/os-release`, gerekirse `/usr/lib/os-release` | `ID=pardus` ve 23 veya 25 ana sürümü tanınır. Diğer kimlikler ayrıca incelenir |
+| İşletim sistemi | `/etc/os-release`, gerekirse `/usr/lib/os-release` | `ID=pardus` için 23 ve 25, `ID=debian` için 12 ve 13 ana sürümleri tanınır. Diğer kimlikler ayrıca incelenir |
 | Paketler | `dpkg-query` | Kurulu paket durumu dosya bütünlüğünü garanti etmez |
 | Boş kart | `nmcli`, sysfs, `iw` | Uygun ve engellenmemiş fiziksel kart ile arayüz eşleştirilir. Son kontrolü alıcı yapar |
 | Çekirdek | `/proc/sys/kernel/osrelease` | Sürücü kararlılığını göstermez |
@@ -51,7 +51,7 @@ Kontrol edilen H.264 çözücüler: `avdec_h264`, `openh264dec`, `vah264dec`, `v
 
 Gerekli yardımcı komutlar: `iw`, `rfkill`, `nmcli`, `busctl`, `gst-inspect-1.0`. Bilgilendirici kontroller için `pactl` ve `lspci` kullanılır. Hiçbiri otomatik kurulmaz.
 
-Pardus depolarında komutlarla ilgili paketleri incelemek için:
+Sistemin depolarında komutlarla ilgili paketleri incelemek için:
 
 ```bash
 apt-cache policy iw rfkill network-manager systemd gstreamer1.0-tools pciutils pulseaudio-utils

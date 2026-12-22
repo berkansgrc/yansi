@@ -4,14 +4,14 @@
 
 Arayüz; Wi-Fi kartı ve tahta adı seçimi, alıcıyı başlatma, bağlantı isteğini kabul/ret, anlık bağlantı durumu, gömülü video görüntüsü, ses açma/kapatma ve tam ekran kontrolleri içerir.
 
-## Pardus 23 ve 25 üzerinde kullanma
+## Pardus 23/25 ve Debian 12/13 üzerinde kullanma
 
 Miracast destekli bir Android tablet kullanın. Menü adı cihazınıza göre değişebilir.
 
-Linux x86_64 için `yansi_0.3.3-1_amd64.deb` dosyasını tahtaya kopyalayın ve bulunduğu dizinde çalıştırın:
+Linux x86_64 için `yansi_0.3.4-1_amd64.deb` dosyasını tahtaya kopyalayın ve bulunduğu dizinde çalıştırın:
 
 ```bash
-sudo apt install ./yansi_0.3.3-1_amd64.deb
+sudo apt install ./yansi_0.3.4-1_amd64.deb
 ```
 
 Tahtanın etkin masaüstü oturumunda grafik Polkit yetkilendirme aracısı çalışmalıdır. Grafik uygulamayı normal kullanıcıyla açın. Kurulum sonrası Rust derleyicisi gerekmez.
@@ -48,7 +48,7 @@ Gerçek Linux x86_64 GTK4 4.8 ve GStreamer 1.22 ortamında arayüz, yerel kontro
 
 ![GTK içinde sentetik RTP test görüntüsü](arayuz-yayin-test.png)
 
-Gerçek Android tablette ve Pardus Wi-Fi sürücüsünde uçtan uca saha testi hâlâ gereklidir. Arayüz mevcut prototipin tek oturum kısıtını korur; yayın bittikten sonra yeniden başlatılabilir. Yansı .deb paketinde uygulama ve alıcı sabit bir konuma kurulur; Polkit eylemi yönetici kimlik doğrulaması ister.
+Gerçek Android tablette ve hedef Wi-Fi sürücüsünde uçtan uca saha testi hâlâ gereklidir. Arayüz mevcut prototipin tek oturum kısıtını korur; yayın bittikten sonra yeniden başlatılabilir. Yansı .deb paketinde uygulama ve alıcı sabit bir konuma kurulur; Polkit eylemi yönetici kimlik doğrulaması ister.
 
 Teknik kaynaklar: [GTK4 Rust bağları](https://github.com/gtk-rs/gtk4-rs), [GStreamer Rust bağları](https://gstreamer.freedesktop.org/bindings/rust.html).
 
