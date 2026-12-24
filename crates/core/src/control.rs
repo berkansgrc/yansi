@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 pub enum ReceiverEvent {
     Starting,
     WifiConsent { interface: String },
+    Concurrent { interface: String },
     AdapterSelected { interface: String },
     Ready { name: String },
     Request { peer: String, name: Option<String> },

@@ -20,6 +20,7 @@ pub fn valid_mac(s: &str) -> bool {
 pub enum Event {
     Request(String),
     Group { interface: String, owner: bool },
+    Negotiated(String),
     Failed,
     Removed,
     FindStopped,
@@ -57,6 +58,11 @@ pub fn event(raw: &str) -> Event {
                 Event::Other
             }
         }
+        "P2P-GO-NEG-SUCCESS" => words
+            .find_map(|s| s.strip_prefix("peer_dev="))
+            .filter(|s| valid_mac(s))
+            .map(|s| Event::Negotiated(s.to_ascii_lowercase()))
+            .unwrap_or(Event::Other),
         "P2P-GROUP-STARTED" => {
             let interface = words.next().unwrap_or_default();
             let role = words.next().unwrap_or_default();

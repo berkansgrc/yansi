@@ -4,15 +4,15 @@
 
 Pardus 23/25 ve Debian 12/13 için aynı amd64 dosyasını kullanın. Dosyayı çift tıklayıp sisteminizin paket kurucusunda **Yükle** düğmesine basın. APT, kurulu paketlerden veya etkin depolardan GLib 2.74 ve üzerini seçer. Pardus 23 ve Debian 12’de `libglib2.0-0`, Pardus 25 ve Debian 13’te `libglib2.0-0t64` kullanılır. Eksik paketler için internet bağlantısı gerekir. Bağımlılık hatası sürerse paket listelerini yenileyin ve sistem sürümüne uygun depoların etkin olduğunu kontrol edin.
 
-[Sürüm sayfasındaki](https://github.com/berkansgrc/yansi/releases/tag/v0.3.5) `yansi_0.3.5-1_amd64.deb` dosyasını x86_64 mimarili tahtaya kopyalayın. Terminali tercih ederseniz dosyanın bulunduğu dizinden çalıştırın:
+[Sürüm sayfasındaki](https://github.com/berkansgrc/yansi/releases/tag/v0.4.0) `yansi_0.4.0-1_amd64.deb` dosyasını x86_64 mimarili tahtaya kopyalayın. Terminali tercih ederseniz dosyanın bulunduğu dizinden çalıştırın:
 
 ```bash
-sudo apt install ./yansi_0.3.5-1_amd64.deb
+sudo apt install ./yansi_0.4.0-1_amd64.deb
 ```
 
 Uygulama menüsünden **Yansı** uygulamasını açın veya normal masaüstü kullanıcısı olarak `yansi` komutunu çalıştırın. Donanımı kontrol etmek için `yansi-doctor`, ağ bağlantısı açmadan arayüzü denemek için `yansi --demo` komutunu kullanın. Kurulum paket yöneticisi aracılığıyla GTK, GStreamer, yazı tipi ve kablosuz ağ bağımlılıklarını kurar. Minimal Pardus kurulumunda NetworkManager’ın kurulum betiğinin ihtiyaç duyduğu Perl de bağımlılıklara eklenmiştir. Rust derleyicisi gerekmez.
 
-Grafik paket kurucusu varsa dosyaya çift tıklayıp Kur seçeneğini kullanabilirsiniz. Yansı’da varsayılan **Otomatik** kart seçimini bırakın ve **Yansıtmayı başlat** düğmesine dokunun. Alıcı boş kartlara öncelik verir. Etkin masaüstü oturumunda yönetici kimlik doğrulaması gereklidir. Uygun kart okul ağına bağlıysa **Wi-Fi’ı kes** düğmesiyle geçici kesintiye izin verebilirsiniz. Yansı yayın sonunda aynı ağa yeniden bağlanmayı dener. Kurulu alıcı yolu `/usr/lib/yansi/yansi-receiver` olarak sabittir. [Türkçe kullanım kılavuzu](../docs/ARAYUZ.md).
+Grafik paket kurucusu varsa dosyaya çift tıklayıp Kur seçeneğini kullanabilirsiniz. Yansı’da varsayılan **Otomatik** kart seçimini bırakın ve **Yansıtmayı başlat** düğmesine dokunun. Etkin masaüstü oturumunda yönetici kimlik doğrulaması gereklidir. Yansı boş karta öncelik verir. Tek kart ağa bağlıysa önce internet bağlantısını koruyarak yansıtmayı dener. **Wi-Fi ve yansıtma birlikte** yazısını gördüğünüzde tabletten tahtayı seçin. Eşzamanlı bağlantı kurulamazsa **Wi-Fi’ı kes** seçeneğiyle yalnızca bu oturum için izin verebilirsiniz. Yansı yayın sonunda aynı ağa yeniden bağlanmayı dener. Kurulu alıcı yolu `/usr/lib/yansi/yansi-receiver` olarak sabittir. [Türkçe kullanım kılavuzu](../docs/ARAYUZ.md).
 
 ## Kaldırma
 

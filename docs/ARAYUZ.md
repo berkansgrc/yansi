@@ -8,16 +8,16 @@ Arayüz; Wi-Fi kartı ve tahta adı seçimi, alıcıyı başlatma, bağlantı is
 
 Miracast destekli bir Android tablet kullanın. Menü adı cihazınıza göre değişebilir.
 
-Linux x86_64 için `yansi_0.3.5-1_amd64.deb` dosyasını tahtaya kopyalayın ve bulunduğu dizinde çalıştırın:
+Linux x86_64 için `yansi_0.4.0-1_amd64.deb` dosyasını tahtaya kopyalayın ve bulunduğu dizinde çalıştırın:
 
 ```bash
-sudo apt install ./yansi_0.3.5-1_amd64.deb
+sudo apt install ./yansi_0.4.0-1_amd64.deb
 ```
 
 Tahtanın etkin masaüstü oturumunda grafik Polkit yetkilendirme aracısı çalışmalıdır. Grafik uygulamayı normal kullanıcıyla açın. Kurulum sonrası Rust derleyicisi gerekmez.
 
 1. Uygulama menüsünden **Yansı**'yı açın.
-2. Wi-Fi adaptörü için varsayılan **Otomatik** seçimini kullanın. **Yansıtmayı başlat** düğmesine dokunun ve yönetici kimlik doğrulamasını tamamlayın. Yansı boş fiziksel Wi-Fi kartlarını, P2P-client/P2P-GO desteğini, kablosuz engelleme durumunu ve mevcut bağlantıları denetler. Yansı önce boş bir Wi-Fi Direct kartı arar. Uygun kart bir ağa bağlıysa **Wi-Fi’ı kes** seçeneğiyle bu oturum için izin verebilirsiniz. **Vazgeç** seçeneği veya 60 saniye yanıtsız bırakmak bağlantıyı korur. Kesinti sırasında internet erişimi durabilir. Yansı oturum bittiğinde veya başlatma başarısız olduğunda aynı kayıtlı ağa yeniden bağlanmayı dener. Ağ erişilemiyorsa ya da parola istenirse tahtanın ağ menüsünü kullanın.
+2. Wi-Fi adaptörü için varsayılan **Otomatik** seçimini kullanın. **Yansıtmayı başlat** düğmesine dokunun ve yönetici kimlik doğrulamasını tamamlayın. Yansı boş fiziksel Wi-Fi kartlarını, P2P-client/P2P-GO desteğini, kablosuz engelleme durumunu ve mevcut bağlantıları denetler. Yansı boş karta öncelik verir. Tek kart ağa bağlıysa önce internet bağlantısını koruyarak yansıtmayı dener. **Wi-Fi ve yansıtma birlikte** yazısını gördüğünüzde tabletten tahtayı seçin. Eşzamanlı bağlantı kurulamazsa **Wi-Fi’ı kes** seçeneğiyle yalnızca bu oturum için izin verebilirsiniz. **Vazgeç** seçeneği veya 60 saniye yanıtsız bırakmak bağlantıyı korur. Kesinti sırasında internet erişimi durabilir. Yansı oturum bittiğinde veya başlatma başarısız olduğunda aynı kayıtlı ağa yeniden bağlanmayı dener. Ağ erişilemiyorsa ya da parola istenirse tahtanın ağ menüsünü kullanın.
 3. Ekranda **Bağlantı bekleniyor** görülünce Android tabletin kablosuz ekran menüsünden `Yansi-Tahta` adını seçin. İsteği 20 saniye içinde **Kabul et** düğmesiyle onaylayın.
 4. Görüntü ve ses arayüz içinde oynatılır. **Tam ekran** ayar panelini gizler; Escape ile geri dönebilirsiniz. **Sesi kapat/aç** uygulama sesini yönetir.
 5. **Yayını durdur** veya uygulamayı kapatmak kablosuz oturumu sonlandırır. Yansı geçici olarak ayırdığı kartın önceki yönetim ve bağlantı ayarını geri yüklemeyi dener. Kesintisiz internet gerekiyorsa ikinci bir Wi-Fi Direct adaptörü kullanın.

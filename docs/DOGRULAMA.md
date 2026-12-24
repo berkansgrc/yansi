@@ -119,3 +119,12 @@ cargo test --locked -p pardus-cast-ui live_download -- --ignored --nocapture
 - Yarım kalmış oturum kaydıyla başlatılan alıcı önceki profili geri çağırdı. Grafik arayüzden onay verilmediği için bağlantıyı tekrar kesmedi.
 - Saha denemesinde önce **Vazgeç** ile ağın korunduğunu doğrulayın. Sonra **Wi-Fi’ı kes** ile yayını açın. Tahtadan ve tabletten ayrı ayrı durdurmayı deneyin. Her iki denemede de tahta ağ menüsünden önceki ağa geri döndüğünü kontrol edin. Gerçek kart, okul ağı ve tablet üzerinde bu adımlar henüz sınanmadı.
 - Ağ erişimi kapalı Pardus 23.5, Pardus 25.2, Debian 12 ve Debian 13 amd64 konteynerlerinde çevrimdışı kurulum ve yinelenen kurulum geçti. Eksik dosya reddi, depo ayarları, paket bütünlüğü ve medya eklentileri kontrol edildi.
+
+## Yansı 0.4.0 — Tek kartta eşzamanlı bağlantı
+
+- Sürücü çıktısı testlerinde rol sınırları, ortak kotalar, toplam arayüz sayısı, P2P keşif arayüzü, tek ve çift kanal denetlendi. Farklı kartların veya farklı kombinasyonların yetenekleri birleştirilmedi.
+- Linux alıcısının test kopyasında sysfs ve çalışma dizini yalıtıldı. Unix soketinden wpa_supplicant olayları benzetildi. Durdurma, zorla kapatma ve yeniden başlatma, eşleşme, 2412 MHz kanal seçimi ve grup oluşturma sınandı. Ağ ad alanı oluşturma hatası sonrasında grup kaldırıldı, cihaz adı ve duyuru geri alındı, kesinti için ayrı onay istendi. Onay reddedilince Wi-Fi bağlantısını kesen komut çalıştırılmadı.
+- Ayrı bir Linux ağ deneyinde sanal Ethernet çifti Wi-Fi Direct grubunu temsil etti. IPVLAN L2 uç noktası ayrı ağ ad alanında adres aldı. dnsmasq üzerinden DHCP teklifi ve onayı ile TCP veri aktarımı doğrulandı. Benzetilen okul ağında varsayılan rota korunurken 12 TCP bağlantı denemesi de başarılı oldu. Bu deney fiziksel kablosuz kartın radyo performansını ölçmez.
+- Saha kontrolü için tek kartla okul ağına bağlıyken Yansıtmayı başlat seçeneğini kullanın. “Wi-Fi ve yansıtma birlikte” durumunda Android tabletten bağlanın. Yayın sırasında tahtada önbellekte olmayan bir sayfayı açın. Yayını durdurun ve aynı ağ profilinin korunduğunu kontrol edin. Geçici kesinti sorulursa önce Vazgeç ile bağlantının kesilmediğini doğrulayın. Fiziksel kart ve tabletle bu adımlar henüz sınanmadı.
+- Debian 12 amd64 ortamında varsayılan 52 test ve GTK/GStreamer etkin sürüm derlemesinde 53 test geçti. Biçim denetimi ile Clippy başarılı oldu.
+- Ağ erişimi kapalı Pardus 23.5, Pardus 25.2, Debian 12 ve Debian 13 amd64 konteynerlerinde eksik arşivin reddi, temiz kurulum, tekrar kurulum, paket bütünlüğü ve GStreamer eklenti testleri geçti.

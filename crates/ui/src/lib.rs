@@ -36,7 +36,7 @@ impl Phase {
             return;
         }
         *self = match event {
-            ReceiverEvent::AdapterSelected { .. } => return,
+            ReceiverEvent::Concurrent { .. } | ReceiverEvent::AdapterSelected { .. } => return,
             ReceiverEvent::WifiConsent { interface } => Self::WifiConsent { interface },
             ReceiverEvent::Starting => Self::Starting,
             ReceiverEvent::Ready { .. } | ReceiverEvent::RequestDismissed => Self::Ready,

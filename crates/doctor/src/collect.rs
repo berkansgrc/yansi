@@ -181,10 +181,11 @@ fn wifi(host: &impl Host, checks: &mut Vec<Check>) {
                 radio.modes.iter().any(|m| m == "P2P-client"),
                 radio.modes.iter().any(|m| m == "P2P-GO"),
                 driver.unwrap_or_else(|| "okunamadı".into()),
-                if radio.combinations_reported {
-                    "bildirilmiş, eşzamanlı kullanım test edilmedi"
-                } else {
-                    "bildirilmemiş"
+                match radio.concurrent_channels(false) {
+                    Some(1) => "istemci + P2P-GO aynı kanalda denenebilir",
+                    Some(_) => "istemci + P2P-GO birlikte denenebilir",
+                    None if radio.combinations_reported => "eşzamanlı kullanım doğrulanamadı",
+                    None => "bildirilmemiş",
                 }
             ));
             if valid_name {
@@ -250,7 +251,7 @@ fn wifi(host: &impl Host, checks: &mut Vec<Check>) {
         checks.push(Check::new("wifi_idle","Wi-Fi Direct kartının durumu",!busy || idle,
             if idle {Status::Pass} else {Status::Unknown},
             if idle {"Bağlı görünmeyen bir kart bulundu. Alıcı başlamadan önce kart yeniden kontrol edilir."}
-            else if busy {"Wi-Fi kartı bağlı. Yansıtmayı başlatırken uygun kayıtlı ağlar için kesinti onayı istenir."}
+            else if busy {"Wi-Fi bağlı. Yansı önce bağlantıyı koruyarak yansıtmayı dener. Kesinti için ayrıca onay ister."}
             else {"Boş bir kart doğrulanamadı."},
             "Onay verirseniz Yansı oturum sonunda önceki ağa bağlanmayı dener. Kesintisiz erişim için ikinci bir adaptör kullanabilirsiniz."));
     }

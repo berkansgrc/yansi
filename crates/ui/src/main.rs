@@ -132,7 +132,7 @@ fn refresh_adapters(w: &Widgets, demo: bool) {
             .set_text("Wi-Fi kartı henüz görülmedi. Adaptör takıp Yenile’ye dokunun.");
     } else {
         w.adapter_hint.set_text(&format!(
-            "{} kart algılandı. Boş karta öncelik verilir.",
+            "{} kart algılandı. Önce Wi-Fi kesilmeden bağlantı denenir.",
             names.len()
         ));
     }
@@ -424,7 +424,7 @@ fn render(w: &Widgets, state: &State, demo: bool) {
             "Wi-Fi kartı kontrol ediliyor ve hazırlanıyor. Açılan yönetici yetkilendirmesini tamamlayın."
                 .into()
         }
-        Phase::WifiConsent { .. } => "İnternet erişimi kesilebilir. Yansıtma bittiğinde veya başlatma başarısız olursa Yansı önceki ağa yeniden bağlanmayı deneyecek. 60 saniye içinde onay vermezseniz bağlantınız korunur.".into(),
+        Phase::WifiConsent { .. } => "Eşzamanlı bağlantı kurulamadı. Devam ederseniz internet kesilebilir. Yansı oturum sonunda önceki ağa dönmeyi deneyecek. 60 saniye içinde onay vermezseniz bağlantınız korunur.".into(),
         Phase::Ready => {
             "Android tabletinizdeki cihaz listesinden bu tahtayı seçin.".into()
         }
@@ -732,6 +732,13 @@ fn activate(app: &gtk::Application, options: Rc<Options>) {
                 match session.poll() {
                     Ok(tick) => {
                         for event in tick.events {
+                            if let ReceiverEvent::Concurrent { interface } = &event {
+                                w.adapter_hint
+                                    .set_text(&format!("{interface} · Wi-Fi ve yansıtma birlikte"));
+                            } else if matches!(&event, ReceiverEvent::WifiConsent { .. }) {
+                                w.adapter_hint
+                                    .set_text("Geçici kesinti için onay bekleniyor.");
+                            }
                             if let ReceiverEvent::AdapterSelected { interface } = &event {
                                 w.adapter_hint
                                     .set_text(&format!("Hazırlanan Wi-Fi kartı: {interface}"));

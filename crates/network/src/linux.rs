@@ -1,3 +1,4 @@
+pub(super) mod shared;
 use crate::{adapter, desktop::Desktop, recovery};
 use crate::{
     protocol::{event, source_port, Event},
@@ -128,13 +129,18 @@ impl Drop for Runtime {
     }
 }
 
+enum Isolation<'a> {
+    Physical(&'a str),
+    Group(&'a str),
+}
+
 struct NetworkNamespace {
     name: String,
     original: File,
     entered: bool,
 }
 impl NetworkNamespace {
-    fn create(phy: &str) -> io::Result<Self> {
+    fn create(link: Isolation<'_>) -> io::Result<Self> {
         let name = format!("pardus-cast-{}", std::process::id());
         let original = File::open("/proc/self/ns/net")?;
         command("ip", &["netns", "add", &name])?;
@@ -143,7 +149,32 @@ impl NetworkNamespace {
             original,
             entered: false,
         };
-        command("iw", &["phy", phy, "set", "netns", "name", &namespace.name])?;
+        match link {
+            Isolation::Physical(phy) => {
+                command("iw", &["phy", phy, "set", "netns", "name", &namespace.name])?;
+            }
+            Isolation::Group(group) => {
+                // Keep both wireless interfaces under the system supplicant. Only
+                // an L2 endpoint sharing the group's MAC enters the isolated stack.
+                command(
+                    "ip",
+                    &[
+                        "link",
+                        "add",
+                        "link",
+                        group,
+                        "name",
+                        "yansi0",
+                        "netns",
+                        &namespace.name,
+                        "type",
+                        "ipvlan",
+                        "mode",
+                        "l2",
+                    ],
+                )?;
+            }
+        }
         let handle = File::open(format!("/run/netns/{}", namespace.name))?;
         // This program is single threaded before namespace entry.
         if unsafe { libc::setns(handle.as_raw_fd(), libc::CLONE_NEWNET) } != 0 {
@@ -174,6 +205,7 @@ impl Control {
         let socket = UnixDatagram::bind(local)?;
         socket.connect(remote)?;
         socket.set_read_timeout(Some(Duration::from_secs(2)))?;
+        socket.set_write_timeout(Some(Duration::from_secs(2)))?;
         Ok(Self(socket))
     }
     fn query(&self, request: &str) -> io::Result<String> {
@@ -236,14 +268,14 @@ fn approve(mac: &str, expected: Option<&str>) -> io::Result<bool> {
 fn wait_group(
     ctrl: &Control,
     monitor: &Control,
-    supplicant: &mut Process,
+    mut backend: shared::Backend<'_, '_>,
     options: &Options,
     mut relay: Option<&mut Relay>,
     desktop: Option<&Desktop>,
 ) -> io::Result<Option<(String, bool, u16)>> {
     let mut pending = None;
     let mut deadline = Instant::now();
-    ctrl.ok("P2P_FIND")?;
+    backend.find(ctrl)?;
     println!(
         "Alıcı hazır: {}. Android tabletinizin kablosuz ekran menüsünde arayın.",
         options.name
@@ -255,7 +287,7 @@ fn wait_group(
         },
     );
     while !should_stop(desktop) {
-        supplicant.running()?;
+        backend.check()?;
         if let Some(relay) = relay.as_deref_mut() {
             relay.probe()?;
         }
@@ -294,7 +326,7 @@ fn wait_group(
                 if approved {
                     let port = source_port(&peer_info).unwrap_or(7236);
                     emit(desktop, ReceiverEvent::Pairing);
-                    ctrl.ok(&format!("P2P_CONNECT {mac} pbc go_intent=7"))?;
+                    backend.connect(ctrl, &mac)?;
                     println!("P2P eşleşmesi başlatıldı.");
                     pending = Some(port);
                     deadline = Instant::now() + Duration::from_secs(60);
@@ -302,7 +334,9 @@ fn wait_group(
                     let _ = ctrl.ok(&format!("P2P_REJECT {mac}"));
                 }
             }
+            Some(Event::Negotiated(peer)) if pending.is_some() => backend.negotiated(&peer)?,
             Some(Event::Group { interface, owner }) if pending.is_some() => {
+                backend.group(&interface, owner)?;
                 return Ok(Some((interface, owner, pending.unwrap_or(7236))));
             }
             Some(Event::Group { .. }) => return Err(error("Onaylanmamış P2P grubu oluşturuldu.")),
@@ -311,7 +345,7 @@ fn wait_group(
                     "Wi-Fi Direct eşleşmesi başarısız veya grup kaldırıldı.",
                 ))
             }
-            Some(Event::FindStopped) if pending.is_none() => ctrl.ok("P2P_FIND")?,
+            Some(Event::FindStopped) if pending.is_none() => backend.find(ctrl)?,
             _ => {}
         }
     }
@@ -494,11 +528,20 @@ fn run_inner(mut options: Options, desktop: Option<&Desktop>) -> io::Result<()> 
             )));
         }
     }
-    let mut adapter = adapter::select(
+    let mut relay = options
+        .media_socket
+        .as_deref()
+        .map(Relay::connect)
+        .transpose()?;
+    let Some(mut adapter) = adapter::select(
         &options.interface,
         || should_stop(desktop),
+        |name, phy, uuid| shared::attempt(&options, name, phy, uuid, &mut relay, desktop),
         |name| desktop.is_some_and(|ui| ui.allow_disconnect(name, stopped)),
-    )?;
+    )?
+    else {
+        return Ok(());
+    };
     options.interface = adapter.interface().into();
     emit(
         desktop,
@@ -509,7 +552,7 @@ fn run_inner(mut options: Options, desktop: Option<&Desktop>) -> io::Result<()> 
     let result = if should_stop(desktop) {
         Ok(())
     } else {
-        run_session(options, adapter.phy(), desktop)
+        run_session(options, adapter.phy(), desktop, &mut relay)
     };
     let restoration = adapter.restore();
     match (result, restoration) {
@@ -519,15 +562,14 @@ fn run_inner(mut options: Options, desktop: Option<&Desktop>) -> io::Result<()> 
     }
 }
 
-fn run_session(options: Options, phy: &str, desktop: Option<&Desktop>) -> io::Result<()> {
-    // Connect to the desktop socket before moving the radio to another network namespace.
-    let mut relay = options
-        .media_socket
-        .as_deref()
-        .map(Relay::connect)
-        .transpose()?;
+fn run_session(
+    options: Options,
+    phy: &str,
+    desktop: Option<&Desktop>,
+    relay: &mut Option<Relay>,
+) -> io::Result<()> {
     let runtime = Runtime::new()?;
-    let _namespace = NetworkNamespace::create(phy)?;
+    let _namespace = NetworkNamespace::create(Isolation::Physical(phy))?;
     let config = runtime.path("wpa.conf");
     let socket = runtime.path("global");
     let ctrl_dir = runtime.path("ctrl");
@@ -581,7 +623,7 @@ fn run_session(options: Options, phy: &str, desktop: Option<&Desktop>) -> io::Re
     let Some((group, owner, port)) = wait_group(
         &ctrl,
         &monitor,
-        &mut supplicant,
+        shared::Backend::Exclusive(&mut supplicant),
         &options,
         relay.as_mut(),
         desktop,
@@ -596,39 +638,7 @@ fn run_session(options: Options, phy: &str, desktop: Option<&Desktop>) -> io::Re
     emit(desktop, ReceiverEvent::GroupReady);
     let result = (|| {
         let (local, source, _dhcp) = ip_info(&group, &runtime, owner, desktop)?;
-        emit(desktop, ReceiverEvent::IpReady);
-        println!("IP bağlantısı hazır. Miracast RTSP bağlantısı başlatılıyor.");
-        let count = if let Some(relay) = relay.as_mut() {
-            relay.probe()?;
-            let mut announced = false;
-            pardus_cast_miracast::run_with_media(
-                source,
-                port,
-                local,
-                || should_stop(desktop),
-                true,
-                |packet| {
-                    if !announced {
-                        emit(desktop, ReceiverEvent::Receiving);
-                        announced = true;
-                    }
-                    relay.push(packet)
-                },
-            )?
-        } else {
-            pardus_cast_miracast::run(source, port, local, || should_stop(desktop))?
-        };
-        if let Some(relay) = relay.as_ref() {
-            let (sent, dropped) = relay.stats();
-            println!(
-                "Medya oynatıcıya aktarılan RTP: {sent}; dolu kuyruk nedeniyle atlanan: {dropped}."
-            );
-        }
-        println!("Oturum kapandı. Alınan MPEG-TS/RTP paketleri: {count}.");
-        if count == 0 && !should_stop(desktop) {
-            return Err(error("Oturum sırasında medya paketi alınmadı."));
-        }
-        Ok(())
+        play(local, source, port, relay, desktop)
     })();
     let _ = ctrl.ok(&format!("P2P_GROUP_REMOVE {group}"));
     let _ = ctrl.ok("P2P_STOP_FIND");
@@ -638,4 +648,46 @@ fn run_session(options: Options, phy: &str, desktop: Option<&Desktop>) -> io::Re
     } else {
         result
     }
+}
+
+fn play(
+    local: Ipv4Addr,
+    source: Ipv4Addr,
+    port: u16,
+    relay: &mut Option<Relay>,
+    desktop: Option<&Desktop>,
+) -> io::Result<()> {
+    emit(desktop, ReceiverEvent::IpReady);
+    println!("IP bağlantısı hazır. Miracast RTSP bağlantısı başlatılıyor.");
+    let count = if let Some(relay) = relay.as_mut() {
+        relay.probe()?;
+        let mut announced = false;
+        pardus_cast_miracast::run_with_media(
+            source,
+            port,
+            local,
+            || should_stop(desktop),
+            true,
+            |packet| {
+                if !announced {
+                    emit(desktop, ReceiverEvent::Receiving);
+                    announced = true;
+                }
+                relay.push(packet)
+            },
+        )?
+    } else {
+        pardus_cast_miracast::run(source, port, local, || should_stop(desktop))?
+    };
+    if let Some(relay) = relay.as_ref() {
+        let (sent, dropped) = relay.stats();
+        println!(
+            "Medya oynatıcıya aktarılan RTP: {sent}; dolu kuyruk nedeniyle atlanan: {dropped}."
+        );
+    }
+    println!("Oturum kapandı. Alınan MPEG-TS/RTP paketleri: {count}.");
+    if count == 0 && !should_stop(desktop) {
+        return Err(error("Oturum sırasında medya paketi alınmadı."));
+    }
+    Ok(())
 }

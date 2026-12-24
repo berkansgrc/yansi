@@ -33,6 +33,12 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.4.0" date="2026-12-24" type="development">
+      <description>
+        <p>Try simultaneous Wi-Fi and Miracast on compatible adapters before requesting a temporary disconnect.</p>
+        <p xml:lang="tr">Yansı, desteklenen kartlarda okul ağına bağlı kalırken ekran yansıtmayı dener. Geçici kesinti için onay ister.</p>
+      </description>
+    </release>
     <release version="0.3.5" date="2026-12-24" type="development">
       <description>
         <p>Ask before disconnecting Wi-Fi and reconnect to the previous profile after casting.</p>

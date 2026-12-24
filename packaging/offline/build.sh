@@ -2,7 +2,7 @@
 # Run on the build computer, never on the board.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-app=${1:-dist/yansi_0.3.5-1_amd64.deb}
+app=${1:-dist/yansi_0.4.0-1_amd64.deb}
 ca=${CA_BUNDLE:-/etc/ssl/certs/ca-certificates.crt}
 [[ -r "$ca" ]] || ca=/etc/ssl/cert.pem
 [[ -r "$app" && -r "$ca" ]] || { echo "Yansı .deb veya CA dosyası eksik." >&2; exit 1; }

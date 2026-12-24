@@ -14,7 +14,7 @@ Resmî başvuru formu: [Uygulama Öner](https://apps.pardus.org.tr/suggestapp)
 
 ## Öneri metni
 
-Yansı, Pardus kullanan akıllı tahtalara Miracast üzerinden Android tablet ekranını kablosuz yansıtmayı hedefleyen bağımsız bir açık kaynak projesidir. Rust, GTK4, Wi-Fi Direct ve GStreamer kullanılarak geliştirilmiştir. Türkçe dokunmatik arayüz, boş adaptöre öncelik verme, onaylı Wi-Fi kesintisi ve önceki ağa dönüş, bağlantı onayı, görüntü ve ses oynatma ve uyumluluk teşhisi sunar.
+Yansı, Pardus kullanan akıllı tahtalara Miracast üzerinden Android tablet ekranını kablosuz yansıtmayı hedefleyen bağımsız bir açık kaynak projesidir. Rust, GTK4, Wi-Fi Direct ve GStreamer kullanılarak geliştirilmiştir. Türkçe dokunmatik arayüz, uyumlu tek kartta eşzamanlı Wi-Fi ve Miracast bağlantısı, onaylı Wi-Fi kesintisi ve önceki ağa dönüş, bağlantı onayı, görüntü ve ses oynatma ve uyumluluk teşhisi sunar.
 
 Proje, okul ortamında tablet ekranını tahtaya aktarırken kurulum ve bağlantı adımlarını basitleştirmeyi amaçlamaktadır. Kaynak kod MIT lisansıyla GitHub'da yayımlanmıştır. Pardus 23 ve 25 amd64 için `.deb` paketi, masaüstü simgesi, AppStream metaverisi ve kullanım belgeleri hazırlanmıştır. Paket kurulumu ve kaldırma testleri başarıyla tamamlanmıştır; gerçek donanımda uçtan uca saha testi sürmektedir.
 
@@ -23,8 +23,8 @@ Saha testi tamamlandıktan sonra Yansı'nın Pardus Yazılım Merkezi'nde incele
 ## İnceleme için bağlantılar
 
 - [Kaynak kod](https://github.com/berkansgrc/yansi)
-- [Deneysel 0.3.5 sürümü](https://github.com/berkansgrc/yansi/releases/tag/v0.3.5)
-- [Kurulum paketi](https://github.com/berkansgrc/yansi/releases/download/v0.3.5/yansi_0.3.5-1_amd64.deb)
+- [Deneysel 0.4.0 sürümü](https://github.com/berkansgrc/yansi/releases/tag/v0.4.0)
+- [Kurulum paketi](https://github.com/berkansgrc/yansi/releases/download/v0.4.0/yansi_0.4.0-1_amd64.deb)
 - [Logo](../packaging/assets/yansi.svg)
 - [AppStream metaverisi](../packaging/assets/org.yansi.Cast.metainfo.xml)
 - [Ana ekran önizlemesi](yansi-onizleme.png)

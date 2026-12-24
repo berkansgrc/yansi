@@ -32,7 +32,7 @@ fn valid_phy(name: &str) -> bool {
         .is_some_and(|index| !index.is_empty() && index.bytes().all(|c| c.is_ascii_digit()))
 }
 
-fn phy_name(interface: &str) -> io::Result<String> {
+pub(super) fn phy_name(interface: &str) -> io::Result<String> {
     fs::read_link(format!("/sys/class/net/{interface}/phy80211"))?
         .file_name()
         .and_then(|name| name.to_str())
@@ -170,7 +170,7 @@ fn valid_uuid(s: &str) -> bool {
         })
 }
 
-fn current_uuid(interface: &str) -> io::Result<String> {
+pub(super) fn current_uuid(interface: &str) -> io::Result<String> {
     let uuid = command(
         "nmcli",
         &["-g", "GENERAL.CON-UUID", "device", "show", interface],
@@ -588,8 +588,9 @@ impl Drop for PreparedAdapter {
 pub fn select(
     request: &str,
     stopped: impl Fn() -> bool,
+    mut shared: impl FnMut(&str, &str, &str) -> io::Result<bool>,
     consent: impl Fn(&str) -> bool,
-) -> io::Result<PreparedAdapter> {
+) -> io::Result<Option<PreparedAdapter>> {
     let names = if request == "auto" {
         wifi_names()?
     } else {
@@ -616,14 +617,46 @@ pub fn select(
     }
     // Prefer a radio already outside NetworkManager control.
     candidates.sort_by_key(|c| (c.profile.is_some(), c.managed));
+    // Try every connected candidate without disconnecting anything. Do not
+    // offer the destructive fallback before exhausting the safe alternatives.
+    let mut busy = Vec::new();
     for candidate in candidates {
+        if let Some(uuid) = &candidate.profile {
+            if stopped() {
+                return Ok(None);
+            }
+            if shared(&candidate.interface, &candidate.phy, uuid)? {
+                return Ok(None);
+            }
+            busy.push(candidate);
+            continue;
+        }
+        if stopped() {
+            return Ok(None);
+        }
+        let mut adapter = PreparedAdapter {
+            original: candidate,
+            changed: false,
+        };
+        match adapter.prepare(&stopped) {
+            Ok(()) => return Ok(Some(adapter)),
+            Err(reason) => {
+                adapter.restore()?;
+                failures.push(format!("{}: {reason}", adapter.interface()));
+            }
+        }
+    }
+    if let Some(candidate) = busy.into_iter().next() {
+        if Candidate::inspect(&candidate.interface)? != candidate {
+            return Err(error("Wi-Fi bağlantısı değişti. Lütfen yeniden deneyin."));
+        }
         if stopped() {
             return Err(io::Error::new(
                 io::ErrorKind::Interrupted,
                 "Hazırlık durduruldu.",
             ));
         }
-        if candidate.profile.is_some() && !consent(&candidate.interface) {
+        if !consent(&candidate.interface) {
             return Err(io::Error::new(
                 io::ErrorKind::Interrupted,
                 "Wi-Fi bağlantısı korunuyor. Geçici kesinti için Yansı arayüzünden onay verin.",
@@ -634,13 +667,10 @@ pub fn select(
             changed: false,
         };
         match adapter.prepare(&stopped) {
-            Ok(()) => return Ok(adapter),
+            Ok(()) => return Ok(Some(adapter)),
             Err(reason) => {
                 adapter.restore()?;
-                if adapter.original.profile.is_some() {
-                    return Err(reason);
-                }
-                failures.push(format!("{}: {reason}", adapter.interface()));
+                return Err(reason);
             }
         }
     }

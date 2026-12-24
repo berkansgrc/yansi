@@ -67,7 +67,12 @@ pub fn run() {
         }
     }
     for name in leftovers("/run") {
-        if let Err(e) = fs::remove_dir_all(Path::new("/run").join(&name)) {
+        let dir = Path::new("/run").join(&name);
+        if let Err(e) = super::linux::shared::recover(&dir) {
+            eprintln!("Önceki Wi-Fi Direct oturumu temizlenemedi: {e}");
+            continue;
+        }
+        if let Err(e) = fs::remove_dir_all(dir) {
             eprintln!("Geçici dizin {name} temizlenemedi: {e}");
         }
     }

@@ -4,7 +4,7 @@ Bu kılavuz ağ bağlantısının tek başına denenmesini anlatır. Gerçek gö
 
 ## 1. Hazırlık
 
-Önce teşhis aracını tahtada çalıştırın. `iw list` aynı Wi-Fi kartında P2P-client ve P2P-GO modlarını bildirmeli. Prototip kendi wpa_supplicant örneğini açar; mevcut servis kontrolünün sonucu farklı olabilir. Kartın fiziksel radyosunu başka ağ ad alanına taşıyabilen sürücü gerekir.
+Önce teşhis aracını tahtada çalıştırın. `iw list` aynı Wi-Fi kartında P2P-client ve P2P-GO modlarını bildirmeli. Eşzamanlı bağlantı sistemdeki wpa_supplicant hizmetini kullanır. Kartın tamamının ayrıldığı yöntemde Yansı kendi wpa_supplicant sürecini açar ve radyoyu ayrı ağ ad alanına taşır.
 
 Tahtanın internet bağlantısı için mevcut Ethernet veya başka fiziksel Wi-Fi kartını kullanın. Deneme için kullanılmayan Wi-Fi adaptörünün adını belirleyin:
 
@@ -24,9 +24,17 @@ Aracın x86_64 Linux ikili dosyası Rust kurulmadan çalışabilir. ARM64 hedefi
 
 ## 2. Otomatik kart hazırlığı
 
-Yansı önce boş bir Wi-Fi Direct kartı arar. Uygun kart bir ağa bağlıysa **Wi-Fi’ı kes** seçeneğiyle bu oturum için izin verebilirsiniz. **Vazgeç** seçeneği veya 60 saniye yanıtsız bırakmak bağlantıyı korur. Kesinti sırasında internet erişimi durabilir. Yansı oturum bittiğinde veya başlatma başarısız olduğunda aynı kayıtlı ağa yeniden bağlanmayı dener. Ağ erişilemiyorsa ya da parola istenirse tahtanın ağ menüsünü kullanın.
+Yansı boş karta öncelik verir. Tek kart ağa bağlıysa önce internet bağlantısını koruyarak yansıtmayı dener. **Wi-Fi ve yansıtma birlikte** yazısını gördüğünüzde tabletten tahtayı seçin. Eşzamanlı bağlantı kurulamazsa **Wi-Fi’ı kes** seçeneğiyle yalnızca bu oturum için izin verebilirsiniz. **Vazgeç** seçeneği veya 60 saniye yanıtsız bırakmak bağlantıyı korur. Kesinti sırasında internet erişimi durabilir. Yansı oturum bittiğinde veya başlatma başarısız olduğunda aynı kayıtlı ağa yeniden bağlanmayı dener. Ağ erişilemiyorsa ya da parola istenirse tahtanın ağ menüsünü kullanın.
 
-Kesinti onayı yalnızca grafik arayüzden verilir. Komut satırından çalıştırılan alıcı boş kart gerektirir. NetworkManager tarafından yönetilen istemci bağlantısı, fiziksel kart ve profil kimliği onaydan sonra yeniden denetlenir. Erişim noktaları ve etkin P2P grupları kullanılmaz. Geçici kurtarma kaydında ağ profilinin UUID değeri saklanır. Parola saklanmaz. Başka bir bağlantı kurulmuşsa Yansı onu kesmez. Sürücü ağ ad alanına taşınmayı reddederse gerekçesi gösterilir.
+Kesinti onayı yalnızca grafik arayüzden verilir. Komut satırından çalıştırılan alıcı boş kart veya eşzamanlı bağlantı kullanabilir. Etkin ağı kesme izni vermez. NetworkManager tarafından yönetilen istemci bağlantısı, fiziksel kart ve profil kimliği onaydan sonra yeniden denetlenir. Erişim noktaları ve etkin P2P grupları kullanılmaz. Geçici kurtarma kaydında ağ profilinin UUID değeri saklanır. Parola saklanmaz. Başka bir bağlantı kurulmuşsa Yansı onu kesmez. Sürücü ağ ad alanına taşınmayı reddederse gerekçesi gösterilir.
+
+### Tek kartla eşzamanlı kullanım
+
+Yansı, aynı fiziksel kartın tek bir `iw` kombinasyonu içinde istemci (managed), P2P grup sahibi (P2P-GO) ve varsa P2P keşif arayüzünü çalıştırabildiğini denetler. Tek kanallı kartlarda okul ağının frekansı eşleşmede zorunlu tutulur. Sürücü ve tablet bu kanalda grup kurabilmelidir. Uyumluluk raporu bir olasılık gösterir. Gerçek eşleşmeyi garanti etmez.
+
+Alıcı, /run/wpa_supplicant altında P2P veya istasyon kontrol soketini kullanır. Ayrı grup desteği, boş Wi-Fi Display duyurusu ve aynı ağ profili doğrulanmalıdır. Tahta grup sahibi olur. Yalnızca onaylanan cihazın eşleşmesiyle oluşan ayrı P2P grubuna IPVLAN L2 arayüzü eklenir. Sanal arayüz, DHCP ve medya soketleri Yansı ağ ad alanında çalışır. Okul ağı profili, DNS ve varsayılan rota değiştirilmez. Tek radyoda veri hızında düşüş veya gecikme olabilir.
+
+Oturum sonunda Yansı kendi grubunu kaldırır ve geçici duyuru ayarlarını geri alır. Sistem hizmeti sonlandırılmaz. Beklenmedik kapanışta alıcıyı yeniden başlatın. Kurtarma kaydı aynı hizmeti, cihaz adını ve duyuruyu doğrular. Grup silmek için kart ve arayüz numarası da eşleşmelidir.
 
 ## 3. Alıcıyı başlatın
 

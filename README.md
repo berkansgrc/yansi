@@ -6,10 +6,10 @@ Yansı, Miracast destekli Android tabletlerin ekranını Pardus veya Debian kull
 
 *Experimental wireless display receiver for Linux smartboards, powered by Rust, GTK4 and GStreamer.*
 
-## Deneysel sürüm 0.3.5
+## Deneysel sürüm 0.4.0
 
 - Türkçe, dokunmatik akıllı tahta arayüzü.
-- Boş kart önceliği, onaylı Wi-Fi kesintisi ve önceki ağa otomatik dönüş.
+- Desteklenen kartlarda aynı anda okul Wi-Fi ağı ve Miracast. Gerekirse onaylı geçici kesinti ve önceki ağa dönüş.
 - Bağlantı isteği onayı, görüntü ve ses çözme, tam ekran ve durdurma kontrolleri.
 - GitHub üzerinden otomatik sürüm denetimi, indirme ve yönetici onaylı güncelleme.
 - [Uyumluluk denetimi ve onaylı otomatik onarım](docs/TESHIS.md) ile eksik paketleri, kapalı Wi-Fi ayarını ve ağ hizmetini kontrol etme.
@@ -22,21 +22,21 @@ Android tabletin Miracast ile ekran paylaşabilmesi gerekir. Menü adı modele g
 
 ## Kurulum
 
-**[Çevrimdışı kurucuyu indir (.run, amd64)](https://github.com/berkansgrc/yansi/releases/download/v0.3.5/Yansi-0.3.5-1-Pardus-Debian-amd64.run)**. İnternete erişemeyen tahtalarda yalnızca bu dosya yeterlidir. Kurucu dağıtımı ve sürümü otomatik belirler. [Kurulum kılavuzu](packaging/offline/README.md).
+**[Çevrimdışı kurucuyu indir (.run, amd64)](https://github.com/berkansgrc/yansi/releases/download/v0.4.0/Yansi-0.4.0-1-Pardus-Debian-amd64.run)**. İnternete erişemeyen tahtalarda yalnızca bu dosya yeterlidir. Kurucu dağıtımı ve sürümü otomatik belirler. [Kurulum kılavuzu](packaging/offline/README.md).
 
-**[Yansı 0.3.5-1 (.deb, amd64)](https://github.com/berkansgrc/yansi/releases/download/v0.3.5/yansi_0.3.5-1_amd64.deb)** dosyasını [sürüm sayfasından](https://github.com/berkansgrc/yansi/releases/tag/v0.3.5) indirip sistemin paket kurucusuyla yükleyin. Kurucu uygun GLib paketini otomatik seçer. Eksik zorunlu bileşenleri sistemin depolarından indirmek için internet erişimi ve kurulum için yönetici onayı gerekir.
+**[Yansı 0.4.0-1 (.deb, amd64)](https://github.com/berkansgrc/yansi/releases/download/v0.4.0/yansi_0.4.0-1_amd64.deb)** dosyasını [sürüm sayfasından](https://github.com/berkansgrc/yansi/releases/tag/v0.4.0) indirip sistemin paket kurucusuyla yükleyin. Kurucu uygun GLib paketini otomatik seçer. Eksik zorunlu bileşenleri sistemin depolarından indirmek için internet erişimi ve kurulum için yönetici onayı gerekir.
 
 0.3.1 ve önceki sürümlerden geçişte yeni dosyayı bir kez kendiniz yükleyin. Sonraki güncellemelerde [Yansı’nın güncelleme düğmesini](docs/ARAYUZ.md#otomatik-güncellemeler) kullanabilirsiniz.
 
 Terminalden kurmak isterseniz indirdiğiniz dosyanın bulunduğu dizinde çalıştırın.
 
 ```bash
-sudo apt install ./yansi_0.3.5-1_amd64.deb
+sudo apt install ./yansi_0.4.0-1_amd64.deb
 ```
 
 Uygulama menüsünden Yansı’yı açın, **Yansıtmayı başlat** düğmesine dokunun ve yönetici kimlik doğrulamasını tamamlayın.
 
-Yansı önce boş bir Wi-Fi Direct kartı arar. Uygun kart bir ağa bağlıysa **Wi-Fi’ı kes** seçeneğiyle bu oturum için izin verebilirsiniz. **Vazgeç** seçeneği veya 60 saniye yanıtsız bırakmak bağlantıyı korur. Kesinti sırasında internet erişimi durabilir. Yansı oturum bittiğinde veya başlatma başarısız olduğunda aynı kayıtlı ağa yeniden bağlanmayı dener. Ağ erişilemiyorsa ya da parola istenirse tahtanın ağ menüsünü kullanın.
+Yansı boş karta öncelik verir. Tek kart ağa bağlıysa önce internet bağlantısını koruyarak yansıtmayı dener. **Wi-Fi ve yansıtma birlikte** yazısını gördüğünüzde tabletten tahtayı seçin. Eşzamanlı bağlantı kurulamazsa **Wi-Fi’ı kes** seçeneğiyle yalnızca bu oturum için izin verebilirsiniz. **Vazgeç** seçeneği veya 60 saniye yanıtsız bırakmak bağlantıyı korur. Kesinti sırasında internet erişimi durabilir. Yansı oturum bittiğinde veya başlatma başarısız olduğunda aynı kayıtlı ağa yeniden bağlanmayı dener. Ağ erişilemiyorsa ya da parola istenirse tahtanın ağ menüsünü kullanın.
 
 Tabletin kablosuz projeksiyon menüsünden `Yansi-Tahta` adını seçip bağlantıyı onaylayın.
 
