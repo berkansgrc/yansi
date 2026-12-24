@@ -24,7 +24,9 @@ Aracın x86_64 Linux ikili dosyası Rust kurulmadan çalışabilir. ARM64 hedefi
 
 ## 2. Otomatik kart hazırlığı
 
-Yansı 0.3.1, boş ve Wi-Fi Direct destekli fiziksel kartları kontrol eder. NetworkManager tarafından yönetilen bağlantısız kartı geçici olarak ayırır, bağlantıyı kurar ve oturum sonunda önceki yönetim durumunu geri yükler. Kullanılan kartlar, aynı radyodaki aktif grup arayüzleri ve IP adresi olan kartlar seçilmez. Sürücü ağ ad alanına taşınmayı reddederse gerekçesi gösterilir.
+Yansı önce boş bir Wi-Fi Direct kartı arar. Uygun kart bir ağa bağlıysa **Wi-Fi’ı kes** seçeneğiyle bu oturum için izin verebilirsiniz. **Vazgeç** seçeneği veya 60 saniye yanıtsız bırakmak bağlantıyı korur. Kesinti sırasında internet erişimi durabilir. Yansı oturum bittiğinde veya başlatma başarısız olduğunda aynı kayıtlı ağa yeniden bağlanmayı dener. Ağ erişilemiyorsa ya da parola istenirse tahtanın ağ menüsünü kullanın.
+
+Kesinti onayı yalnızca grafik arayüzden verilir. Komut satırından çalıştırılan alıcı boş kart gerektirir. NetworkManager tarafından yönetilen istemci bağlantısı, fiziksel kart ve profil kimliği onaydan sonra yeniden denetlenir. Erişim noktaları ve etkin P2P grupları kullanılmaz. Geçici kurtarma kaydında ağ profilinin UUID değeri saklanır. Parola saklanmaz. Başka bir bağlantı kurulmuşsa Yansı onu kesmez. Sürücü ağ ad alanına taşınmayı reddederse gerekçesi gösterilir.
 
 ## 3. Alıcıyı başlatın
 

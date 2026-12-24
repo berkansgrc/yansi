@@ -162,11 +162,108 @@ fn disconnected(interface: &str) -> io::Result<()> {
     Ok(())
 }
 
+fn valid_uuid(s: &str) -> bool {
+    s.len() == 36
+        && s.bytes().enumerate().all(|(i, b)| match i {
+            8 | 13 | 18 | 23 => b == b'-',
+            _ => b.is_ascii_hexdigit(),
+        })
+}
+
+fn current_uuid(interface: &str) -> io::Result<String> {
+    let uuid = command(
+        "nmcli",
+        &["-g", "GENERAL.CON-UUID", "device", "show", interface],
+    )?;
+    if !valid_uuid(uuid.trim()) {
+        return Err(error("Etkin Wi-Fi profili doğrulanamadı."));
+    }
+    Ok(uuid.trim().to_owned())
+}
+
+fn station_profile(interface: &str) -> io::Result<String> {
+    let uuid = current_uuid(interface)?;
+    let mode = command(
+        "nmcli",
+        &[
+            "-g",
+            "802-11-wireless.mode",
+            "connection",
+            "show",
+            "uuid",
+            &uuid,
+        ],
+    )?;
+    if mode.trim() != "infrastructure"
+        || Path::new(&format!("/sys/class/net/{interface}/master")).exists()
+        || !command("iw", &["dev", interface, "link"])?
+            .trim_start()
+            .starts_with("Connected to ")
+    {
+        return Err(error(
+            "Yalnızca normal Wi-Fi istemci bağlantıları geçici olarak ayrılabilir.",
+        ));
+    }
+    Ok(uuid)
+}
+
+fn reconnect(interface: &str, uuid: &str) -> io::Result<()> {
+    reconnect_with(
+        uuid,
+        || nm_state(interface),
+        || current_uuid(interface),
+        || {
+            command(
+                "nmcli",
+                &[
+                    "--wait",
+                    "25",
+                    "connection",
+                    "up",
+                    "uuid",
+                    uuid,
+                    "ifname",
+                    interface,
+                ],
+            )
+            .map(|_| ())
+        },
+    )
+}
+
+fn reconnect_with(
+    uuid: &str,
+    mut state: impl FnMut() -> io::Result<u8>,
+    active: impl Fn() -> io::Result<String>,
+    activate: impl FnOnce() -> io::Result<()>,
+) -> io::Result<()> {
+    let deadline = Instant::now() + Duration::from_secs(15);
+    loop {
+        match state()? {
+            100 if active()? == uuid => return Ok(()),
+            30 => {
+                activate()?;
+                if state()? == 100 && active()? == uuid {
+                    return Ok(());
+                }
+                break;
+            }
+            10 | 20 | 40..=90 | 110 | 120 if Instant::now() < deadline => {
+                std::thread::sleep(Duration::from_millis(200));
+            }
+            _ => break,
+        }
+    }
+    Err(error("Önceki ağ doğrulanamadı. Mevcut bağlantı korundu."))
+}
+
+#[derive(PartialEq)]
 struct Candidate {
     interface: String,
     phy: String,
     managed: bool,
     up: bool,
+    profile: Option<String>,
 }
 
 impl Candidate {
@@ -176,7 +273,7 @@ impl Candidate {
         let managed =
             match state {
                 10 => false,
-                30 => true,
+                30 | 100 => true,
                 _ => return Err(error(
                     "Kart boşta değil veya kablosuz bağlantıya hazır değil; aktif ağ korunuyor.",
                 )),
@@ -205,8 +302,12 @@ impl Candidate {
                 "Aynı fiziksel Wi-Fi kartında başka bir bağlantı veya arayüz var.",
             ));
         }
-        disconnected(interface)?;
-        let up = link_snapshot(interface, managed)?;
+        let (profile, up) = if state == 100 {
+            (Some(station_profile(interface)?), true)
+        } else {
+            disconnected(interface)?;
+            (None, link_snapshot(interface, managed)?)
+        };
         if !managed && Path::new(&format!("/run/wpa_supplicant/{interface}")).exists() {
             return Err(error(
                 "Kart başka bir wpa_supplicant süreci tarafından yönetiliyor.",
@@ -216,6 +317,7 @@ impl Candidate {
             interface: interface.into(),
             phy,
             managed,
+            profile,
             up,
         })
     }
@@ -235,10 +337,19 @@ fn save_record(dir: &Path, original: &Candidate) -> io::Result<()> {
         "interface": original.interface,
         "managed": original.managed,
         "up": original.up,
+        "profile": original.profile,
     });
     // Rename so an interrupted write never leaves a partial record.
     let staged = dir.join("yansi-adapter.tmp");
-    fs::write(&staged, data.to_string())?;
+    use std::io::Write;
+    let mut file = OpenOptions::new()
+        .create(true)
+        .truncate(true)
+        .write(true)
+        .mode(0o600)
+        .custom_flags(libc::O_NOFOLLOW)
+        .open(&staged)?;
+    file.write_all(data.to_string().as_bytes())?;
     fs::rename(&staged, record_path(dir, &original.phy))
 }
 
@@ -262,6 +373,10 @@ fn load_records(dir: &Path) -> io::Result<Vec<Candidate>> {
             (Some(interface), Some(managed), Some(up)) => records.push(Candidate {
                 interface: interface.into(),
                 phy: phy.into(),
+                profile: data["profile"]
+                    .as_str()
+                    .filter(|s| managed && valid_uuid(s))
+                    .map(str::to_owned),
                 managed,
                 up,
             }),
@@ -337,10 +452,28 @@ impl PreparedAdapter {
         }
     }
 
-    fn prepare(&mut self) -> io::Result<()> {
+    fn prepare(&mut self, stopped: &impl Fn() -> bool) -> io::Result<()> {
         let interface = self.interface().to_owned();
         // Recheck immediately before changing management, in case NM connected since discovery.
-        self.original = Candidate::inspect(&interface)?;
+        if Candidate::inspect(&interface)? != self.original {
+            return Err(error(
+                "Wi-Fi kartı veya ağ değişti. Lütfen yeniden başlatın.",
+            ));
+        }
+        if let Some(uuid) = self.original.profile.clone() {
+            if nm_state(&interface)? != 100 || current_uuid(&interface)? != uuid || stopped() {
+                return Err(error("Wi-Fi bağlantısı değişti veya işlem iptal edildi."));
+            }
+            self.mark_changed()?;
+            command(
+                "nmcli",
+                &["--wait", "8", "device", "disconnect", &interface],
+            )?;
+            let idle = Candidate::inspect(&interface)?;
+            if idle.phy != self.original.phy || !idle.managed || idle.profile.is_some() {
+                return Err(error("Kart serbest bırakılamadı."));
+            }
+        }
         if self.original.managed {
             if nm_state(&interface)? != 30 {
                 return Err(error("Kart başka bir bağlantı için kullanılmaya başladı."));
@@ -378,13 +511,18 @@ impl PreparedAdapter {
         if !self.changed {
             return Ok(());
         }
-        self.restore_settings()?;
+        let interface = self.restore_settings()?;
+        let result = match &self.original.profile {
+            Some(uuid) => reconnect(&interface, uuid).map_err(|_| error("Önceki Wi-Fi ağına otomatik bağlanılamadı. Ağ menüsünden bağlantıyı kontrol edin.")),
+            None => Ok(()),
+        };
+        // Once NM owns the radio, never replay an old profile on a later session.
         self.changed = false;
         self.forget();
-        Ok(())
+        result
     }
 
-    fn restore_settings(&self) -> io::Result<()> {
+    fn restore_settings(&self) -> io::Result<String> {
         let deadline = Instant::now() + Duration::from_secs(5);
         let interface = loop {
             if phy_name(self.interface()).ok().as_deref() == Some(self.phy()) {
@@ -417,7 +555,7 @@ impl PreparedAdapter {
         // Never interfere with a connection that appeared in the meantime.
         if state != 10 {
             if self.original.managed {
-                return Ok(());
+                return Ok(interface);
             }
             if state != 30
                 || disconnected(&interface).is_err()
@@ -434,7 +572,8 @@ impl PreparedAdapter {
         } else {
             Ok(())
         };
-        link.and(management)
+        link.and(management)?;
+        Ok(interface)
     }
 }
 
@@ -446,7 +585,11 @@ impl Drop for PreparedAdapter {
     }
 }
 
-pub fn select(request: &str, stopped: impl Fn() -> bool) -> io::Result<PreparedAdapter> {
+pub fn select(
+    request: &str,
+    stopped: impl Fn() -> bool,
+    consent: impl Fn(&str) -> bool,
+) -> io::Result<PreparedAdapter> {
     let names = if request == "auto" {
         wifi_names()?
     } else {
@@ -472,7 +615,7 @@ pub fn select(request: &str, stopped: impl Fn() -> bool) -> io::Result<PreparedA
         }
     }
     // Prefer a radio already outside NetworkManager control.
-    candidates.sort_by_key(|candidate| candidate.managed);
+    candidates.sort_by_key(|c| (c.profile.is_some(), c.managed));
     for candidate in candidates {
         if stopped() {
             return Err(io::Error::new(
@@ -480,14 +623,23 @@ pub fn select(request: &str, stopped: impl Fn() -> bool) -> io::Result<PreparedA
                 "Hazırlık durduruldu.",
             ));
         }
+        if candidate.profile.is_some() && !consent(&candidate.interface) {
+            return Err(io::Error::new(
+                io::ErrorKind::Interrupted,
+                "Wi-Fi bağlantısı korunuyor. Geçici kesinti için Yansı arayüzünden onay verin.",
+            ));
+        }
         let mut adapter = PreparedAdapter {
             original: candidate,
             changed: false,
         };
-        match adapter.prepare() {
+        match adapter.prepare(&stopped) {
             Ok(()) => return Ok(adapter),
             Err(reason) => {
                 adapter.restore()?;
+                if adapter.original.profile.is_some() {
+                    return Err(reason);
+                }
                 failures.push(format!("{}: {reason}", adapter.interface()));
             }
         }
@@ -506,6 +658,37 @@ mod tests {
     use std::fs;
 
     #[test]
+    fn reconnect_verifies_original_profile_and_leaves_new_connections_alone() {
+        let uuid = "01020304-1234-1234-1234-0123456789ab";
+        assert!(super::valid_uuid(uuid));
+        assert!(!super::valid_uuid("--invalid"));
+        let mut states = [20, 30, 100].into_iter();
+        let mut attempted = false;
+        super::reconnect_with(
+            uuid,
+            || Ok(states.next().unwrap()),
+            || Ok(uuid.into()),
+            || {
+                attempted = true;
+                Ok(())
+            },
+        )
+        .unwrap();
+        assert!(attempted);
+        super::reconnect_with(uuid, || Ok(100), || Ok(uuid.into()), || panic!()).unwrap();
+        assert!(
+            super::reconnect_with(uuid, || Ok(100), || Ok("other".into()), || panic!()).is_err()
+        );
+        assert!(super::reconnect_with(
+            uuid,
+            || Ok(30),
+            || panic!(),
+            || Err(super::error("unavailable"))
+        )
+        .is_err());
+    }
+
+    #[test]
     fn records_survive_and_damaged_ones_are_discarded() {
         let dir = std::env::temp_dir().join(format!("yansi-records-{}", std::process::id()));
         fs::create_dir(&dir).unwrap();
@@ -514,6 +697,7 @@ mod tests {
             phy: "phy3".into(),
             managed: true,
             up: false,
+            profile: Some("01020304-1234-1234-1234-0123456789ab".into()),
         };
         save_record(&dir, &original).unwrap();
         fs::write(record_path(&dir, "phy4"), "{").unwrap();
@@ -526,6 +710,7 @@ mod tests {
         let records = load_records(&dir).unwrap();
         assert_eq!(records.len(), 1);
         assert_eq!(records[0].interface, "wlan1");
+        assert_eq!(records[0].profile, original.profile);
         assert_eq!(records[0].phy, "phy3");
         assert!(records[0].managed && !records[0].up);
         assert!(!record_path(&dir, "phy4").exists());

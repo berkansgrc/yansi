@@ -226,7 +226,7 @@ impl Session {
         if self.stopping
             && self
                 .stop_started
-                .is_some_and(|time| time.elapsed() > Duration::from_secs(12))
+                .is_some_and(|time| time.elapsed() > Duration::from_secs(55))
         {
             self.channel = None; // ensure the receiver sees disconnect even if stop command was lost
         }

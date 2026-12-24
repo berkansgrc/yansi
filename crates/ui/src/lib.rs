@@ -5,6 +5,9 @@ pub enum Phase {
     #[default]
     Idle,
     Starting,
+    WifiConsent {
+        interface: String,
+    },
     Ready,
     Request {
         peer: String,
@@ -34,6 +37,7 @@ impl Phase {
         }
         *self = match event {
             ReceiverEvent::AdapterSelected { .. } => return,
+            ReceiverEvent::WifiConsent { interface } => Self::WifiConsent { interface },
             ReceiverEvent::Starting => Self::Starting,
             ReceiverEvent::Ready { .. } | ReceiverEvent::RequestDismissed => Self::Ready,
             ReceiverEvent::Request { peer, name } => Self::Request { peer, name },
@@ -55,7 +59,7 @@ impl Phase {
             Self::Idle => "Kapalı",
             Self::Starting => "Başlatılıyor",
             Self::Ready => "Bağlantı bekleniyor",
-            Self::Request { .. } => "Onay bekleniyor",
+            Self::WifiConsent { .. } | Self::Request { .. } => "Onay bekleniyor",
             Self::Pairing => "Eşleşiyor",
             Self::GroupReady => "IP bağlantısı kuruluyor",
             Self::Connected | Self::Receiving => "Yayın hazırlanıyor",
@@ -69,6 +73,7 @@ impl Phase {
             Self::Idle => "Tablet ekranını yansıt",
             Self::Starting => "Alıcı hazırlanıyor",
             Self::Ready => "Tahta bağlantıya hazır",
+            Self::WifiConsent { .. } => "Wi-Fi geçici olarak kesilsin mi?",
             Self::Request { .. } => "Yeni bağlantı isteği",
             Self::Pairing | Self::GroupReady | Self::Connected | Self::Receiving => {
                 "Tablet bağlanıyor"

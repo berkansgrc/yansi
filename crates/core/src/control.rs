@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 #[serde(tag = "event", rename_all = "snake_case")]
 pub enum ReceiverEvent {
     Starting,
+    WifiConsent { interface: String },
     AdapterSelected { interface: String },
     Ready { name: String },
     Request { peer: String, name: Option<String> },
@@ -20,6 +21,7 @@ pub enum ReceiverEvent {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "command", rename_all = "snake_case")]
 pub enum ReceiverCommand {
+    DisconnectWifi { interface: String },
     Accept { peer: String },
     Reject { peer: String },
     Stop,

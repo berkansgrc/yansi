@@ -69,6 +69,7 @@ struct Widgets {
     mute: gtk::Button,
     status: gtk::Label,
     request: gtk::Box,
+    request_title: gtk::Label,
     request_text: gtk::Label,
     accept: gtk::Button,
     reject: gtk::Button,
@@ -131,7 +132,7 @@ fn refresh_adapters(w: &Widgets, demo: bool) {
             .set_text("Wi-Fi kartı henüz görülmedi. Adaptör takıp Yenile’ye dokunun.");
     } else {
         w.adapter_hint.set_text(&format!(
-            "{} kart algılandı. Uygun boş kart otomatik seçilir.",
+            "{} kart algılandı. Boş karta öncelik verilir.",
             names.len()
         ));
     }
@@ -238,7 +239,8 @@ fn build_widgets(app: &gtk::Application, demo: bool) -> Widgets {
     start.set_size_request(-1, 60);
     let request = gtk::Box::new(gtk::Orientation::Vertical, 8);
     request.add_css_class("request");
-    request.append(&label("Bağlanmak isteyen cihaz", "request-title", 0.0));
+    let request_title = label("", "request-title", 0.0);
+    request.append(&request_title);
     let request_text = label("", "subtle", 0.0);
     request.append(&request_text);
     let decisions = gtk::Box::new(gtk::Orientation::Horizontal, 8);
@@ -346,6 +348,7 @@ fn build_widgets(app: &gtk::Application, demo: bool) -> Widgets {
         mute,
         status,
         request,
+        request_title,
         request_text,
         accept,
         reject,
@@ -399,6 +402,7 @@ fn render(w: &Widgets, state: &State, demo: bool) {
         state.phase,
         Phase::Starting
             | Phase::Request { .. }
+            | Phase::WifiConsent { .. }
             | Phase::Pairing
             | Phase::GroupReady
             | Phase::Connected
@@ -420,6 +424,7 @@ fn render(w: &Widgets, state: &State, demo: bool) {
             "Wi-Fi kartı kontrol ediliyor ve hazırlanıyor. Açılan yönetici yetkilendirmesini tamamlayın."
                 .into()
         }
+        Phase::WifiConsent { .. } => "İnternet erişimi kesilebilir. Yansıtma bittiğinde veya başlatma başarısız olursa Yansı önceki ağa yeniden bağlanmayı deneyecek. 60 saniye içinde onay vermezseniz bağlantınız korunur.".into(),
         Phase::Ready => {
             "Android tabletinizdeki cihaz listesinden bu tahtayı seçin.".into()
         }
@@ -439,7 +444,7 @@ fn render(w: &Widgets, state: &State, demo: bool) {
                 "Tablet ekranı yansıtılıyor.".into()
             }
         }
-        Phase::Stopping => "Oturum ve kablosuz grup kapatılıyor.".into(),
+        Phase::Stopping => "Oturum kapatılıyor ve önceki Wi-Fi ayarları geri yükleniyor.".into(),
         Phase::Error(error) => {
             format!("{error}\nWi-Fi kartı ve yetki durumunu kontrol edip yeniden deneyin.")
         }
@@ -448,7 +453,17 @@ fn render(w: &Widgets, state: &State, demo: bool) {
     w.board.set_label(&state.board);
     w.board
         .set_visible(matches!(state.phase, Phase::Ready | Phase::Request { .. }));
-    if let Phase::Request { peer, name } = &state.phase {
+    if let Phase::WifiConsent { interface } = &state.phase {
+        w.request_title.set_label("Geçici Wi-Fi kesintisi");
+        w.request_text
+            .set_label(&format!("{interface} kartının ağ bağlantısı kesilecek."));
+        w.accept.set_label("Wi-Fi’ı kes");
+        w.reject.set_label("Vazgeç");
+        w.request.set_visible(true);
+    } else if let Phase::Request { peer, name } = &state.phase {
+        w.request_title.set_label("Bağlanmak isteyen cihaz");
+        w.accept.set_label("Kabul et");
+        w.reject.set_label("Reddet");
         w.request_text.set_label(&format!(
             "{}\n{peer}",
             name.as_deref().unwrap_or("Kablosuz cihaz")
@@ -590,6 +605,27 @@ fn activate(app: &gtk::Application, options: Rc<Options>) {
         };
         action.connect_clicked(move |_| {
             let mut s = state.borrow_mut();
+            if let Phase::WifiConsent { interface } = &s.phase {
+                let command = if accepted {
+                    ReceiverCommand::DisconnectWifi {
+                        interface: interface.clone(),
+                    }
+                } else {
+                    ReceiverCommand::Stop
+                };
+                if let Some(session) = s.session.as_mut() {
+                    s.phase = match session.command(command) {
+                        Ok(()) if accepted => Phase::Starting,
+                        Ok(()) => Phase::Stopping,
+                        Err(err) => {
+                            session.abort();
+                            Phase::Error(err.to_string())
+                        }
+                    };
+                }
+                render(&w, &s, demo);
+                return;
+            }
             let Phase::Request { peer, .. } = &s.phase else {
                 return;
             };

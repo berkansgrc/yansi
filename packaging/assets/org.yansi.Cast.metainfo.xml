@@ -33,6 +33,12 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.3.5" date="2026-12-24" type="development">
+      <description>
+        <p>Ask before disconnecting Wi-Fi and reconnect to the previous profile after casting.</p>
+        <p xml:lang="tr">Yansı, Wi-Fi bağlantısını kesmeden önce onay ister ve yayın sonunda önceki ağa bağlanmayı dener.</p>
+      </description>
+    </release>
     <release version="0.3.4" date="2026-12-22" type="development">
       <description>
         <p>Offline setup and user-approved repairs now support Debian 12 and 13.</p>

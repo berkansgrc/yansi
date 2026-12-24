@@ -2,7 +2,7 @@
 # Smoke test all branches of the identical offline installer without network devices.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-file=${1:-dist/Yansi-0.3.4-1-Pardus-Debian-amd64.run}
+file=${1:-dist/Yansi-0.3.5-1-Pardus-Debian-amd64.run}
 test_image() (
     set -e
     c=$(docker run --network none -d --platform linux/amd64 "$3" sleep infinity)

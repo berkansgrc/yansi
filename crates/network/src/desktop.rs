@@ -40,6 +40,29 @@ impl Desktop {
         let _ = self.commands();
         self.stopped.load(Ordering::Relaxed)
     }
+    pub fn allow_disconnect(&self, interface: &str, interrupted: impl Fn() -> bool) -> bool {
+        if self.stopped() || interrupted() {
+            return false;
+        }
+        self.emit(ReceiverEvent::WifiConsent {
+            interface: interface.into(),
+        });
+        let deadline = Instant::now() + Duration::from_secs(60);
+        while !interrupted() && Instant::now() < deadline {
+            let commands = self.commands();
+            if self.stopped.load(Ordering::Relaxed) {
+                return false;
+            }
+            if commands.iter().any(|c| matches!(c, ReceiverCommand::DisconnectWifi { interface: name } if name == interface)) {
+                self.emit(ReceiverEvent::Starting);
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(75));
+        }
+        self.stopped.store(true, Ordering::Relaxed);
+        false
+    }
+
     pub fn approve(
         &self,
         peer: &str,
@@ -82,6 +105,59 @@ impl Desktop {
 mod tests {
     use super::*;
     use std::thread;
+    #[test]
+    fn wifi_disconnect_requires_explicit_matching_decision() {
+        for decision in [
+            ReceiverCommand::Accept {
+                peer: "wlan0".into(),
+            },
+            ReceiverCommand::DisconnectWifi {
+                interface: "wlan1".into(),
+            },
+            ReceiverCommand::Stop,
+            ReceiverCommand::DisconnectWifi {
+                interface: "wlan0".into(),
+            },
+        ] {
+            let (a, b) = UnixStream::pair().unwrap();
+            let desktop = Desktop {
+                channel: RefCell::new(Channel::new(a).unwrap()),
+                stopped: AtomicBool::new(false),
+            };
+            let allow = decision
+                == (ReceiverCommand::DisconnectWifi {
+                    interface: "wlan0".into(),
+                });
+            let mut channel = Channel::new(b).unwrap();
+            channel
+                .send(&ReceiverCommand::DisconnectWifi {
+                    interface: "wlan0".into(),
+                })
+                .unwrap();
+            let client = thread::spawn(move || {
+                let until = Instant::now() + Duration::from_secs(2);
+                loop {
+                    let (events, _) = channel.receive::<ReceiverEvent>().unwrap();
+                    if events.contains(&ReceiverEvent::WifiConsent {
+                        interface: "wlan0".into(),
+                    }) {
+                        break;
+                    }
+                    assert!(Instant::now() < until);
+                    thread::sleep(Duration::from_millis(5));
+                }
+                channel.send(&decision).unwrap();
+                channel
+            });
+            let start = Instant::now();
+            assert_eq!(
+                desktop.allow_disconnect("wlan0", || start.elapsed() > Duration::from_millis(700)),
+                allow
+            );
+            client.join().unwrap();
+        }
+    }
+
     #[test]
     fn approval_matches_requested_peer_and_stop_disconnects() {
         let (a, b) = UnixStream::pair().unwrap();

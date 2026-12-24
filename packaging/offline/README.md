@@ -1,4 +1,4 @@
-# Yansı 0.3.4 çevrimdışı kurulumu
+# Yansı 0.3.5 çevrimdışı kurulumu
 
 Pardus 23/25 ve Debian 12/13 amd64 için tek dosya yeterlidir. Kurucu Yansı'yı ve bağımlılıklarını yerel bir APT deposundan kurar. Tahtada internet bağlantısı gerekmez. Grafik masaüstü, Bash, APT, temel sistem araçları ve yönetici hesabı gerekir. USB belleği çıkarmadan önce dosyanın tamamının kopyalandığından emin olun.
 
@@ -6,7 +6,7 @@ Pardus 23/25 ve Debian 12/13 amd64 için tek dosya yeterlidir. Kurucu Yansı'yı
 
 Aynı dosya temiz kurulum ve eski Yansı sürümünden yükseltme için kullanılır. Yansı zaten açıksa önce yayını durdurun ve uygulamayı kapatın. Eski sürümü kaldırmanız gerekmez.
 
-Kurulum paketinin içinde 0.3.4-1 uygulaması, Miracast alıcısı, GStreamer oynatıcı, teşhis aracı, güncelleyici ve bağımlılıklar bulunur. Pardus 23/25 ve Debian 12/13 için ayrı yerel depolar vardır. Kurucu /etc/os-release içindeki dağıtım kimliğini ve ana sürümü denetler. Farklı sistemlerde aynı dosya adı ve SHA-256 özetiyle yer alan paketler tek kopya saklanır. Her sistem yalnızca kendi dizinini ve paketlerini açar.
+Kurulum paketinin içinde 0.3.5-1 uygulaması, Miracast alıcısı, GStreamer oynatıcı, teşhis aracı, güncelleyici ve bağımlılıklar bulunur. Pardus 23/25 ve Debian 12/13 için ayrı yerel depolar vardır. Kurucu /etc/os-release içindeki dağıtım kimliğini ve ana sürümü denetler. Farklı sistemlerde aynı dosya adı ve SHA-256 özetiyle yer alan paketler tek kopya saklanır. Her sistem yalnızca kendi dizinini ve paketlerini açar.
 
 - **Uyumluluk** düğmesi internetsiz çalışır. Onaylı onarımlar sistem yetkileri gerektirebilir.
 - **Otomatik onar** sonradan eksilen paketleri sistemin etkin depolarından ister. İnternet erişimi yoksa bu kurucuyu yeniden çalıştırarak içerdiği eksik paketleri tamamlayabilirsiniz.
@@ -14,7 +14,7 @@ Kurulum paketinin içinde 0.3.4-1 uygulaması, Miracast alıcısı, GStreamer oy
 
 ## Tahtada kurulum
 
-1. `Yansi-0.3.4-1-Pardus-Debian-amd64.run` dosyasını USB bellekten tahtanın masaüstüne kopyalayın. Kopyalama dahil yaklaşık 3 GB boş alan ayırın.
+1. `Yansi-0.3.5-1-Pardus-Debian-amd64.run` dosyasını USB bellekten tahtanın masaüstüne kopyalayın. Kopyalama dahil yaklaşık 3 GB boş alan ayırın.
 2. Dosyaya çift tıklayıp **Çalıştır** seçeneğini seçin. Metin düzenleyici açılıyorsa dosyaya sağ tıklayın. **Özellikler → İzinler** bölümünde dosyanın program olarak çalışmasına izin verin.
 3. Yönetici parolasını girin. Zenity ve pkexec kuruluysa ilerleme penceresi açılır. Diğer masaüstlerinde kurucu işlemleri terminalde gösterir. İşlem sırasında tahtayı kapatmayın.
 4. Kurulum tamamlandığında uygulama menüsünden **Yansı**’yı açın ve **Uyumluluk** düğmesine dokunun. Yeni bir yetkilendirme aracısı kurulduysa oturumu kapatıp açmak gerekebilir.
@@ -22,14 +22,14 @@ Kurulum paketinin içinde 0.3.4-1 uygulaması, Miracast alıcısı, GStreamer oy
 Çift tıklama kurum ayarlarıyla engellenmişse yetkili kişi dosyanın bulunduğu klasörde şu komutu kullanabilir.
 
 ```bash
-bash ./Yansi-0.3.4-1-Pardus-Debian-amd64.run
+bash ./Yansi-0.3.5-1-Pardus-Debian-amd64.run
 ```
 
 Kurucu normal Yansı paketini kurar ve bağımlılık gereği bazı sistem paketlerini güncelleyebilir. Kurulu paketleri kaldırmayı veya eski sürüme dönmeyi gerektiren planları otomatik uygulamaz. Sürümleri sabitlenmiş veya farklı depolarla özelleştirilmiş tahtalarda kurulum durabilir. Kablosuz kart sürücüsü, donanıma özgü firmware ve tabletin Miracast desteği bu paketin kapsamı dışındadır.
 
 ## Doğrulama
 
-Yalnız güvenilir kaynaktan gelen dosyayı çalıştırın. Ayrı SHA-256 dosyasıyla denetim için iki dosyanın olduğu klasörde `sha256sum -c Yansi-0.3.4-1-Pardus-Debian-amd64.run.sha256` çalıştırın. Dahili SHA-256 kontrolü seçilen arşivdeki kopyalama hatalarını yakalar. Yayıncının kimliğini doğrulamaz.
+Yalnız güvenilir kaynaktan gelen dosyayı çalıştırın. Ayrı SHA-256 dosyasıyla denetim için iki dosyanın olduğu klasörde `sha256sum -c Yansi-0.3.5-1-Pardus-Debian-amd64.run.sha256` çalıştırın. Dahili SHA-256 kontrolü seçilen arşivdeki kopyalama hatalarını yakalar. Yayıncının kimliğini doğrulamaz.
 
 - `--verify` seçilen sürümün arşivini paket kurmadan denetler.
 - `--check` yönetici yetkisiyle yerel bağımlılık çözümünü simüle eder.

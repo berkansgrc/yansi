@@ -494,7 +494,11 @@ fn run_inner(mut options: Options, desktop: Option<&Desktop>) -> io::Result<()> 
             )));
         }
     }
-    let mut adapter = adapter::select(&options.interface, || should_stop(desktop))?;
+    let mut adapter = adapter::select(
+        &options.interface,
+        || should_stop(desktop),
+        |name| desktop.is_some_and(|ui| ui.allow_disconnect(name, stopped)),
+    )?;
     options.interface = adapter.interface().into();
     emit(
         desktop,

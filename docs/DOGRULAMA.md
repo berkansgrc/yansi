@@ -110,3 +110,12 @@ cargo test --locked -p pardus-cast-ui live_download -- --ignored --nocapture
 - Ağ bağlantısı kapalı dört temiz konteynerde `packaging/offline/test.sh` başarılı oldu. Kesik dosyanın reddi, temiz kurulum, yeniden çalıştırma, paket bütünlüğü ve medya eklentileri sınandı.
 - Debian imajları `/usr/share/doc` dosyalarını atladığı için ilk koşuda `dpkg -V` başarısız oldu. Test artık bu imaj ayarını kaldırarak paketin tamamını denetler.
 - Fiziksel tahta, yönetici onay penceresi ve Miracast yayını sınanmadı.
+
+## Yansı 0.3.5-1 — Geçici Wi-Fi kesintisi
+
+- Debian 12 amd64 ortamında varsayılan yapılandırmada 48 test geçti. GTK ve GStreamer etkinleştirildiğinde sürüm derlemesinde 49 test geçti. Biçim denetimi ve Clippy de başarılı oldu.
+- Yerel kontrol soketinde önceki onay, tablet kabulü, farklı kart adı ve durdurma komutu Wi-Fi kesintisine izin vermedi. Yalnızca sorulan kart için gelen ayrı onay kabul edildi.
+- Alıcının test kopyasında sysfs ve çalışma dizini geçici klasörlere yönlendirildi. Ağ araçları benzetildi. İptalde ve beklerken profil değiştiğinde kesinti olmadı. Boş kartta onay istenmedi. Onaydan sonra ağ ad alanı oluşturma hatası verildiğinde aynı profil ve kart yeniden etkinleştirildi.
+- Yarım kalmış oturum kaydıyla başlatılan alıcı önceki profili geri çağırdı. Grafik arayüzden onay verilmediği için bağlantıyı tekrar kesmedi.
+- Saha denemesinde önce **Vazgeç** ile ağın korunduğunu doğrulayın. Sonra **Wi-Fi’ı kes** ile yayını açın. Tahtadan ve tabletten ayrı ayrı durdurmayı deneyin. Her iki denemede de tahta ağ menüsünden önceki ağa geri döndüğünü kontrol edin. Gerçek kart, okul ağı ve tablet üzerinde bu adımlar henüz sınanmadı.
+- Ağ erişimi kapalı Pardus 23.5, Pardus 25.2, Debian 12 ve Debian 13 amd64 konteynerlerinde çevrimdışı kurulum ve yinelenen kurulum geçti. Eksik dosya reddi, depo ayarları, paket bütünlüğü ve medya eklentileri kontrol edildi.

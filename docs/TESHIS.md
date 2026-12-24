@@ -85,3 +85,7 @@ Sonraki aşamaya geçmek için raporla birlikte Android tabletin tam modeli, yaz
 - [wpa_supplicant D-Bus API](https://w1.fi/wpa_supplicant/devel/dbus.html): P2P arayüzleri, Capabilities ve WFDIEs.
 - [NetworkManager rfkill açıklaması](https://networkmanager.dev/docs/rfkill/): donanım/yazılım engelleri.
 - [rfkill kılavuzu](https://man.archlinux.org/man/rfkill.8.en): sütunlu salt okunur durum sorgusu.
+
+## Bağlı Wi-Fi kartı
+
+Denetim ve otomatik onarım etkin ağı kesmez. Bağlı bir kart bilgi olarak gösterilir. Yansıtmayı başlatınca alıcı kartı ve profili yeniden denetler. Yansı önce boş bir Wi-Fi Direct kartı arar. Uygun kart bir ağa bağlıysa **Wi-Fi’ı kes** seçeneğiyle bu oturum için izin verebilirsiniz. **Vazgeç** seçeneği veya 60 saniye yanıtsız bırakmak bağlantıyı korur. Kesinti sırasında internet erişimi durabilir. Yansı oturum bittiğinde veya başlatma başarısız olduğunda aynı kayıtlı ağa yeniden bağlanmayı dener. Ağ erişilemiyorsa ya da parola istenirse tahtanın ağ menüsünü kullanın.

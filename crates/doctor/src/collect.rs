@@ -242,17 +242,17 @@ fn wifi(host: &impl Host, checks: &mut Vec<Check>) {
                         let link = host.run("iw", &["dev", name, "link"]);
                         idle |= link.success() && link.stdout.trim() == "Not connected.";
                     }
-                    Some("connected" | "connecting" | "connected (externally)") => busy = true,
+                    Some("connected") => busy = true,
                     _ => (),
                 }
             }
         }
-        checks.push(Check::new("wifi_idle","Boş Wi-Fi Direct kartı",true,
-            if idle {Status::Pass} else if busy {Status::Fail}else{Status::Unknown},
+        checks.push(Check::new("wifi_idle","Wi-Fi Direct kartının durumu",!busy || idle,
+            if idle {Status::Pass} else {Status::Unknown},
             if idle {"Bağlı görünmeyen bir kart bulundu. Alıcı başlamadan önce kart yeniden kontrol edilir."}
-            else if busy {"Uygun kart ağ bağlantısında kullanılıyor. Bağlantı korunuyor."}
+            else if busy {"Wi-Fi kartı bağlı. Yansıtmayı başlatırken uygun kayıtlı ağlar için kesinti onayı istenir."}
             else {"Boş bir kart doğrulanamadı."},
-            "Okul ağına bağlı kartı ayırmadan ikinci bir Wi-Fi Direct adaptörü kullanabilirsiniz."));
+            "Onay verirseniz Yansı oturum sonunda önceki ağa bağlanmayı dener. Kesintisiz erişim için ikinci bir adaptör kullanabilirsiniz."));
     }
 }
 
@@ -902,7 +902,7 @@ mod tests {
         assert!(report
             .checks
             .iter()
-            .any(|c| c.id == "wifi_idle" && c.status == Status::Fail));
+            .any(|c| c.id == "wifi_idle" && c.status == Status::Unknown && !c.required));
         assert!(crate::repair::Plan::from_report(&report).steps().is_empty());
     }
 
@@ -934,7 +934,7 @@ mod tests {
         assert!(r
             .checks
             .iter()
-            .any(|c| c.id == "wifi_idle" && c.status == Status::Fail));
+            .any(|c| c.id == "wifi_idle" && c.status == Status::Unknown && !c.required));
     }
     #[test]
     fn only_soft_block_with_disabled_wifi_is_repairable() {
